@@ -117,7 +117,7 @@ details.more-tools .panel{box-shadow:none;border-radius:12px}
 </div>
 <div id="missionModeHelp" class="template-help">2D: grade em linhas paralelas, câmera apontada para baixo (-90°). As fotos são planejadas em cada waypoint.</div>
 <div class="actions"><button id="generatePhotoMission">Gerar plano 2D/3D no mapa</button><button id="exportPhotoMission" class="secondary">Exportar plano de captura JSON</button></div>
-<div id="photoMissionStatus" class="small" style="margin-top:8px">Nenhum plano fotogramétrico gerado.</div>
+<div id="photoMissionStatus" class="small" style="margin-top:8px">Nenhum plano fotogramétrico gerado.</div><div id="photoMissionLegend" class="small" style="margin-top:5px">Após gerar: <span style="color:#00aebf">━━</span> faixas de fotos · <span style="color:#e87518">┅┅</span> deslocamento · pontos vermelhos = fotos previstas.</div>
 <div class="flight-note"><b>Limite importante:</b> o WB Aero Pro prepara a rota e a lista de ações de câmera. A versão web não controla diretamente o obturador nem envia uma missão ao drone. No DJI Fly, o Voo com trajetória permite configurar ações de câmera nos waypoints; será necessário conferir/configurar essas ações no controle antes de decolar. O arquivo JSON é um plano de referência, não uma missão DJI importável.</div>
 </div>
 
@@ -133,8 +133,59 @@ function polygonArea(p){if(p.length<3)return 0;const R=6378137,rad=Math.PI/180;l
 function update(){markers.forEach(m=>map.removeLayer(m));markers=[];points.forEach((p,i)=>{const marker=L.marker([p.lat,p.lng],{draggable:true,autoPan:true,keyboard:false}).addTo(map).bindPopup(`Ponto ${i+1}<br>${p.lat.toFixed(7)}, ${p.lng.toFixed(7)}<br>Arraste para ajustar a posição`);marker.on('contextmenu',e=>{L.DomEvent.preventDefault(e);L.DomEvent.stopPropagation(e);});marker.on('dragstart',()=>{if(marker._icon){marker._icon.style.touchAction='none';marker._icon.draggable=false;}});marker.on('dragend',()=>{const ll=marker.getLatLng();points[i]={lat:ll.lat,lng:ll.lng};update();});if(marker._icon){marker._icon.draggable=false;marker._icon.addEventListener('contextmenu',e=>e.preventDefault());}markers.push(marker);});if(poly)map.removeLayer(poly);poly=points.length>=3?L.polygon(points.map(p=>[p.lat,p.lng]),{color:'#11a0b3',fillOpacity:.15}).addTo(map):null;let a=polygonArea(points),per=points.reduce((s,p,i)=>s+(i?dist(points[i-1],p):0),0)+(points.length>2?dist(points.at(-1),points[0]):0);document.getElementById('area').textContent=fmt(a/10000,4)+' ha';document.getElementById('perimeter').textContent=fmt(per,1)+' m';document.getElementById('count').textContent=points.length;}
 map.on('click',e=>{if(window.addMode){points.push({lat:e.latlng.lat,lng:e.latlng.lng});update();}});
 let activeTemplate=null,templateClicks=0,templateCenter=null;const templateHelp=document.getElementById('templateHelp');const templateLabels={retangulo:'Terreno retangular',quadrado:'Terreno quadrado',casa:'Casa / residência',predio:'Prédio / galpão',irregular:'Terreno irregular',circulo:'Área circular'};document.querySelectorAll('[data-template]').forEach(btn=>btn.addEventListener('click',()=>{activeTemplate=btn.dataset.template;templateClicks=0;templateCenter=null;window.addMode=true;points=[];update();document.getElementById('surveyType').value=templateLabels[activeTemplate];document.getElementById('addPoint').textContent='Toque no mapa para marcar';let count=activeTemplate==='circulo'?'dois pontos: centro e raio':activeTemplate==='irregular'?'os vértices do perímetro; finalize tocando em Concluir contorno':'os quatro cantos externos';templateHelp.textContent=`Modelo ${templateLabels[activeTemplate]} selecionado. Marque ${count}.`;if(activeTemplate==='irregular'){document.getElementById('addPoint').textContent='Marcar vértices';}}));function finishTemplate(){if(!activeTemplate)return;if(activeTemplate==='circulo'&&templateClicks===2&&templateCenter){const edge=points[1],radius=dist(templateCenter,edge),lat0=templateCenter.lat,lng0=templateCenter.lng;points=[];for(let i=0;i<32;i++){const a=2*Math.PI*i/32,dy=radius*Math.cos(a),dx=radius*Math.sin(a),lat=lat0+dy/111320,lng=lng0+dx/(111320*Math.cos(lat0*Math.PI/180));points.push({lat,lng});}}activeTemplate=null;window.addMode=false;templateClicks=0;templateCenter=null;update();document.getElementById('addPoint').textContent='＋ Marcar ponto';templateHelp.textContent='Contorno concluído. Confira os vértices e as medidas antes de exportar.';}map.off('click');
-let waypointMode=null,waypoints=[],waypointMarkers=[],waypointLine=null,waypointCenter=null;
-function redrawWaypoints(){waypointMarkers.forEach(m=>map.removeLayer(m));waypointMarkers=[];if(waypointLine)map.removeLayer(waypointLine);waypoints.forEach((p,i)=>{const m=L.marker([p.lat,p.lng],{draggable:true,autoPan:true,keyboard:false}).addTo(map).bindPopup(`Waypoint ${i+1}<br>${p.lat.toFixed(7)}, ${p.lng.toFixed(7)}<br>Arraste para reposicionar`);m.on('contextmenu',e=>{L.DomEvent.preventDefault(e);L.DomEvent.stopPropagation(e);});m.on('dragstart',()=>{if(m._icon){m._icon.style.touchAction='none';m._icon.draggable=false;}});m.on('dragend',()=>{const ll=m.getLatLng();waypoints[i]={...waypoints[i],lat:ll.lat,lng:ll.lng};redrawWaypoints();});if(m._icon){m._icon.draggable=false;m._icon.addEventListener('contextmenu',e=>e.preventDefault());}waypointMarkers.push(m);});if(waypoints.length>1)waypointLine=L.polyline(waypoints.map(p=>[p.lat,p.lng]),{color:'#e87518',weight:4,dashArray:'7 6'}).addTo(map);document.getElementById('wpCount').textContent=waypoints.length;}
+let waypointMode=null,waypoints=[],waypointMarkers=[],waypointLine=null,waypointCenter=null,photoPointLayers=[],flightLaneLayers=[];
+function redrawWaypoints(){
+  waypointMarkers.forEach(m=>map.removeLayer(m));waypointMarkers=[];
+  if(waypointLine)map.removeLayer(waypointLine);
+  photoPointLayers.forEach(m=>map.removeLayer(m));photoPointLayers=[];
+  flightLaneLayers.forEach(l=>map.removeLayer(l));flightLaneLayers=[];
+  // Linhas paralelas efetivamente percorridas em cada faixa de captura.
+  const photoPlan=waypoints.some(p=>p.waypoint_type==='photogrammetry');
+  if(photoPlan){
+    const groups=new Map();
+    waypoints.forEach(p=>{
+      const key=`${p.pass||1}-${p.line||1}`;
+      if(!groups.has(key))groups.set(key,[]);
+      groups.get(key).push(p);
+    });
+    groups.forEach((pts)=>{
+      if(pts.length>1){
+        const lane=L.polyline(pts.map(p=>[p.lat,p.lng]),{
+          color:'#00c7d9',weight:5,opacity:.95,lineCap:'round',lineJoin:'round'
+        }).addTo(map);
+        flightLaneLayers.push(lane);
+      }
+    });
+    // Pequenos pontos indicam cada posição planejada de fotografia.
+    waypoints.forEach((p,i)=>{
+      const dot=L.circleMarker([p.lat,p.lng],{
+        radius:4,color:'#ffffff',weight:1.5,fillColor:'#e64b35',fillOpacity:1
+      }).addTo(map).bindTooltip(`Foto ${i+1}`,{direction:'top',offset:[0,-4]});
+      photoPointLayers.push(dot);
+    });
+    // Linha de deslocamento em zigue-zague, incluindo as curvas de transição.
+    waypointLine=L.polyline(waypoints.map(p=>[p.lat,p.lng]),{
+      color:'#ff9b32',weight:2.5,opacity:.9,dashArray:'6 7'
+    }).addTo(map);
+  }else if(waypoints.length>1){
+    waypointLine=L.polyline(waypoints.map(p=>[p.lat,p.lng]),{
+      color:'#e87518',weight:4,dashArray:'7 6'
+    }).addTo(map);
+  }
+  // Pins maiores apenas para waypoints manuais; plano de fotos usa pontos pequenos para não poluir o mapa.
+  if(!photoPlan){
+    waypoints.forEach((p,i)=>{
+      const m=L.marker([p.lat,p.lng],{draggable:true,autoPan:true,keyboard:false})
+        .addTo(map).bindPopup(`Waypoint ${i+1}<br>${p.lat.toFixed(7)}, ${p.lng.toFixed(7)}<br>Arraste para reposicionar`);
+      m.on('contextmenu',e=>{L.DomEvent.preventDefault(e);L.DomEvent.stopPropagation(e);});
+      m.on('dragstart',()=>{if(m._icon){m._icon.style.touchAction='none';m._icon.draggable=false;}});
+      m.on('dragend',()=>{const ll=m.getLatLng();waypoints[i]={...waypoints[i],lat:ll.lat,lng:ll.lng};redrawWaypoints();});
+      if(m._icon){m._icon.draggable=false;m._icon.addEventListener('contextmenu',e=>e.preventDefault());}
+      waypointMarkers.push(m);
+    });
+  }
+  document.getElementById('wpCount').textContent=waypoints.length;
+}
 function setWaypointMode(mode){
   waypointMode=mode;waypointCenter=null;
   const help=document.getElementById('wpHelp');
@@ -151,7 +202,7 @@ document.getElementById('wpCircle').onclick=()=>setWaypointMode(waypointMode==='
 document.getElementById('wpManual').onclick=()=>setWaypointMode(waypointMode==='manual'?null:'manual');
 document.getElementById('wpFinish').onclick=()=>setWaypointMode(null);
 document.getElementById('wpUndo').onclick=()=>{if(waypoints.length){waypoints.pop();redrawWaypoints();}};
-document.getElementById('wpClear').onclick=()=>{waypoints=[];waypointCenter=null;redrawWaypoints();setWaypointMode(null);};
+document.getElementById('wpClear').onclick=()=>{waypoints=[];generatedPhotoMission=[];waypointCenter=null;redrawWaypoints();setWaypointMode(null);document.getElementById('photoMissionStatus').textContent='Plano removido.';};
 document.getElementById('wpExport').onclick=()=>{if(waypoints.length<2){alert('Adicione pelo menos dois waypoints antes de exportar.');return;}const coords=waypoints.map(p=>`${p.lng},${p.lat},0`).join(' ');const marks=waypoints.map((p,i)=>`<Placemark><name>Waypoint ${i+1}</name><Point><coordinates>${p.lng},${p.lat},0</coordinates></Point></Placemark>`).join('');const line=`<Placemark><name>Rota WB Aero Pro</name><LineString><tessellate>1</tessellate><coordinates>${coords}</coordinates></LineString></Placemark>`;download(safeName()+'_waypoints.kml',`<?xml version="1.0" encoding="UTF-8"?><kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>Waypoints WB Aero Pro</name>${marks}${line}</Document></kml>`,'application/vnd.google-earth.kml+xml');};
 map.getContainer().addEventListener('contextmenu',e=>{if(e.target&&e.target.closest&&e.target.closest('.leaflet-marker-icon'))e.preventDefault();});
 map.on('click',e=>{
@@ -279,8 +330,9 @@ document.getElementById('generatePhotoMission').onclick=()=>{
     document.getElementById('wpModeSelect').value='';
     document.querySelectorAll('#wpSquare,#wpCircle,#wpManual').forEach(b=>b.classList.remove('mode-active'));
     redrawWaypoints();
+    if(generatedPhotoMission.length){map.fitBounds(generatedPhotoMission.map(p=>[p.lat,p.lng]),{padding:[28,28],maxZoom:19});}
     const passes=missionMode.value==='3d'?3:1;
-    document.getElementById('photoMissionStatus').textContent=`Plano ${missionMode.value.toUpperCase()} gerado: ${generatedPhotoMission.length} waypoints, ${passes} passagem(ns), captura de foto prevista em cada waypoint. Confira a rota no mapa.`;
+    document.getElementById('photoMissionStatus').textContent=`Plano ${missionMode.value.toUpperCase()} gerado: ${generatedPhotoMission.length} posições de foto em ${passes} passagem(ns). Linhas azuis = faixas de captura; linha laranja tracejada = deslocamento do drone.`;
     document.getElementById('wpHelp').textContent='Plano fotogramétrico carregado. Arraste os waypoints para ajustar a rota ou exporte o plano JSON.';
   }catch(err){document.getElementById('photoMissionStatus').textContent=err.message;alert(err.message);}
 };
