@@ -680,125 +680,107 @@ convertKmzBtn.onclick=async()=>{
   }catch(err){kmzStatus.textContent='Falha ao gerar KMZ DJI/WPML: '+(err?.message||err);alert(kmzStatus.textContent);}
 };
 
-// Importação KMZ/KML: extrai diretamente a sequência de coordenadas do limite
-// e preenche os indicadores do processamento sem depender da estrutura exata do exportador.
+// Importação de coordenadas de levantamento KMZ/KML.
+// Compatível com Polygon, LinearRing, LineString, gx:Track e pontos exportados individualmente.
 (function(){
   const input=document.getElementById('processingSurveyFile');
   if(!input)return;
   const status=document.getElementById('processingSurveyStatus');
   const el=id=>document.getElementById(id);
   const fmt=(n,d=2)=>Number(n).toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d});
-
-  function cleanPoints(raw){
-    const result=[];
-    // Aceita "lon,lat,alt" separados por espaço, quebra de linha ou tabulação.
-    const tokens=String(raw||'').trim().replace(/<!\[CDATA\[|\]\]>/g,'').split(/\s+/);
+  const same=(a,b)=>Math.abs(a.lat-b.lat)<1e-8&&Math.abs(a.lng-b.lng)<1e-8;
+  function parseTupleList(raw,separator){
+    const pts=[];
+    const tokens=separator==='gx'?String(raw||'').trim().split(/\s+/):String(raw||'').trim().split(/[\s;]+/);
     for(const token of tokens){
       const v=token.split(',');
-      if(v.length<2)continue;
-      const lon=Number(v[0]),lat=Number(v[1]);
+      let lon,lat;
+      if(separator==='gx'){
+        const q=token.trim().split(/\s+/); if(q.length<2)continue;
+        lon=Number(q[0]);lat=Number(q[1]);
+      }else{
+        if(v.length<2)continue;lon=Number(v[0]);lat=Number(v[1]);
+      }
       if(!Number.isFinite(lat)||!Number.isFinite(lon)||Math.abs(lat)>90||Math.abs(lon)>180)continue;
-      const prev=result[result.length-1];
-      if(!prev||Math.abs(prev.lat-lat)>1e-9||Math.abs(prev.lng-lon)>1e-9)result.push({lat,lng:lon});
+      const p={lat,lng:lon};if(!pts.length||!same(pts[pts.length-1],p))pts.push(p);
     }
-    if(result.length>3){
-      const a=result[0],b=result[result.length-1];
-      if(Math.abs(a.lat-b.lat)<1e-8&&Math.abs(a.lng-b.lng)<1e-8)result.pop();
-    }
-    return result;
+    if(pts.length>3&&same(pts[0],pts[pts.length-1]))pts.pop();
+    return pts;
   }
-  function localElements(root,name){
-    let a=[];
-    try{a=Array.from(root.getElementsByTagNameNS('*',name));}catch(e){}
+  function descendants(root,name){
+    let a=[];try{a=Array.from(root.getElementsByTagNameNS('*',name));}catch(e){}
     if(!a.length)try{a=Array.from(root.getElementsByTagName('*')).filter(x=>(x.localName||x.nodeName.split(':').pop()).toLowerCase()===name.toLowerCase());}catch(e){}
     return a;
   }
-  function extractFromText(xml){
-    const candidates=[];
-    // Primeiro tenta a geometria Polygon e seu anel externo.
-    const polygons=xml.match(/<(?:[\w.-]+:)?Polygon\b[\s\S]*?<\/(?:[\w.-]+:)?Polygon\s*>/gi)||[];
-    for(const poly of polygons){
-      const outer=poly.match(/<(?:[\w.-]+:)?outerBoundaryIs\b[\s\S]*?<\/(?:[\w.-]+:)?outerBoundaryIs\s*>/i);
-      const scope=outer?outer[0]:poly;
-      const cm=scope.match(/<(?:[\w.-]+:)?coordinates\b[^>]*>([\s\S]*?)<\/(?:[\w.-]+:)?coordinates\s*>/i);
-      if(cm){const pts=cleanPoints(cm[1]);if(pts.length>=3)candidates.push({pts,score:100000+pts.length});}
-    }
-    // Compatibilidade: alguns exportadores omitem Polygon/outerBoundaryIs;
-    // escolhe a maior sequência de coordenadas do documento (não um Point isolado).
-    const all=xml.matchAll(/<(?:[\w.-]+:)?coordinates\b[^>]*>([\s\S]*?)<\/(?:[\w.-]+:)?coordinates\s*>/gi);
-    for(const m of all){const pts=cleanPoints(m[1]);if(pts.length>=3)candidates.push({pts,score:pts.length});}
-    // Também aceita listas de coordenadas dentro de CDATA ou tags com namespace.
-    candidates.sort((a,b)=>b.score-a.score);
-    return candidates[0]?.pts||[];
-  }
   function parseKml(xml){
-    let pts=[];
-    try{
-      const doc=new DOMParser().parseFromString(xml,'application/xml');
-      if(!doc.getElementsByTagName('parsererror').length){
-        for(const poly of localElements(doc,'Polygon')){
-          const outer=localElements(poly,'outerBoundaryIs')[0]||poly;
-          const ring=localElements(outer,'LinearRing')[0]||outer;
-          const coords=localElements(ring,'coordinates')[0]||localElements(poly,'coordinates')[0];
-          const got=coords?cleanPoints(coords.textContent):[];
-          if(got.length>pts.length)pts=got;
-        }
-        if(pts.length<3){
-          for(const node of localElements(doc,'coordinates')){
-            const got=cleanPoints(node.textContent);
-            if(got.length>pts.length)pts=got;
-          }
-        }
-      }
-    }catch(e){}
-    if(pts.length<3)pts=extractFromText(xml);
-    return pts;
-  }
-  function areaM2(p){
-    const R=6378137,rad=Math.PI/180;
-    let sum=0;
-    for(let i=0;i<p.length;i++){
-      const a=p[i],b=p[(i+1)%p.length];
-      sum+=(b.lng-a.lng)*rad*(2+Math.sin(a.lat*rad)+Math.sin(b.lat*rad));
+    const doc=new DOMParser().parseFromString(xml,'application/xml');
+    const polygons=descendants(doc,'Polygon');
+    for(const poly of polygons){
+      const outer=descendants(poly,'outerBoundaryIs')[0]||poly;
+      const ring=descendants(outer,'LinearRing')[0]||outer;
+      const c=descendants(ring,'coordinates')[0]||descendants(poly,'coordinates')[0];
+      const p=c?parseTupleList(c.textContent):[];
+      if(p.length>=3)return {points:p,kind:'polígono'};
     }
-    return Math.abs(sum*R*R/2);
+    // Fallback 1: caminhos/linhas que já contêm a sequência completa do perímetro.
+    let best=[];
+    for(const node of [...descendants(doc,'coordinates'),...descendants(doc,'coord')]){
+      const p=parseTupleList(node.textContent,node.localName==='coord'?'gx':undefined);
+      if(p.length>best.length)best=p;
+    }
+    if(best.length>=3)return {points:best,kind:'sequência de coordenadas'};
+    // Fallback 2: exportadores que gravam cada vértice como um Placemark/Point separado.
+    const pointNodes=descendants(doc,'Point');
+    const gathered=[];
+    for(const node of pointNodes){
+      const c=descendants(node,'coordinates')[0];
+      if(!c)continue;
+      const p=parseTupleList(c.textContent);
+      if(p.length)gathered.push(...p);
+    }
+    const unique=[];
+    for(const p of gathered)if(!unique.some(q=>same(q,p)))unique.push(p);
+    if(unique.length>=3)return {points:unique,kind:'pontos individuais'};
+    // Fallback 3: blocos de coordenadas encontrados diretamente no texto XML.
+    const matches=[...String(xml).matchAll(/<(?:[\w.-]+:)?coordinates\b[^>]*>([\s\S]*?)<\/(?:[\w.-]+:)?coordinates\s*>/gi)];
+    const chunks=matches.map(m=>parseTupleList(m[1])).filter(p=>p.length);
+    const merged=[];
+    for(const chunk of chunks)for(const p of chunk)if(!merged.some(q=>same(q,p)))merged.push(p);
+    if(merged.length>=3)return {points:merged,kind:'coordenadas reunidas'};
+    return {points:[],kind:''};
   }
-  function distance(a,b){
-    const R=6371008.8,rad=Math.PI/180,dLat=(b.lat-a.lat)*rad,dLon=(b.lng-a.lng)*rad;
-    const q=Math.sin(dLat/2)**2+Math.cos(a.lat*rad)*Math.cos(b.lat*rad)*Math.sin(dLon/2)**2;
+  const areaM2=p=>{
+    const R=6378137,r=Math.PI/180;let s=0;
+    for(let i=0;i<p.length;i++){const a=p[i],b=p[(i+1)%p.length];s+=(b.lng-a.lng)*r*(2+Math.sin(a.lat*r)+Math.sin(b.lat*r));}
+    return Math.abs(s*R*R/2);
+  };
+  const dist=(a,b)=>{
+    const R=6371008.8,r=Math.PI/180,d1=(b.lat-a.lat)*r,d2=(b.lng-a.lng)*r;
+    const q=Math.sin(d1/2)**2+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin(d2/2)**2;
     return 2*R*Math.asin(Math.sqrt(q));
-  }
-  function perimeter(p){let n=0;for(let i=0;i<p.length;i++)n+=distance(p[i],p[(i+1)%p.length]);return n;}
-  function setStatus(msg,ok){
-    status.textContent=msg;
-    status.style.color=ok?'#087449':'#b42318';
-  }
-  function reset(){
-    ['surveyVertexCount','surveyAreaValue','surveyPerimeterValue','surveyCenterValue'].forEach(id=>{if(el(id))el(id).textContent='—';});
-  }
-
+  };
+  const perimeter=p=>p.reduce((s,a,i)=>s+dist(a,p[(i+1)%p.length]),0);
+  function message(t,ok){status.textContent=t;status.style.color=ok?'#087449':'#b42318';}
+  function reset(){['surveyVertexCount','surveyAreaValue','surveyPerimeterValue','surveyCenterValue'].forEach(id=>{if(el(id))el(id).textContent='—';});}
   input.addEventListener('change',async()=>{
     const file=input.files&&input.files[0];if(!file)return;
-    reset();setStatus('Lendo arquivo e extraindo coordenadas...',true);
+    reset();message('Abrindo arquivo e lendo as coordenadas...',true);
     try{
-      const ext=(file.name.split('.').pop()||'').toLowerCase();
-      let candidates=[];
-      if(ext==='kml'){
-        candidates.push({name:file.name,text:await file.text()});
-      }else if(ext==='kmz'){
-        if(!window.JSZip)throw new Error('Não foi possível carregar o leitor de KMZ (JSZip). Recarregue a página com internet e tente novamente.');
-        const archive=await window.JSZip.loadAsync(file);
-        const entries=Object.values(archive.files).filter(f=>!f.dir&&/\.kml$/i.test(f.name));
-        if(!entries.length)throw new Error('O KMZ não contém nenhum arquivo KML.');
-        entries.sort((a,b)=>(/doc\.kml$/i.test(a.name)?-1:0)-(/doc\.kml$/i.test(b.name)?-1:0));
-        for(const entry of entries)candidates.push({name:entry.name,text:await entry.async('string')});
-      }else throw new Error('Selecione um arquivo .KMZ ou .KML.');
+      const ext=file.name.split('.').pop().toLowerCase();let docs=[];
+      if(ext==='kml')docs=[{name:file.name,text:await file.text()}];
+      else if(ext==='kmz'){
+        if(!window.JSZip)throw new Error('Biblioteca KMZ indisponível. Recarregue a página com conexão à internet.');
+        const zip=await JSZip.loadAsync(file);
+        const entries=Object.values(zip.files).filter(f=>!f.dir&&/\.kml$/i.test(f.name));
+        if(!entries.length)throw new Error('O KMZ não contém KML interno.');
+        for(const entry of entries)docs.push({name:entry.name,text:await entry.async('string')});
+      }else throw new Error('Escolha um arquivo KMZ ou KML.');
       let chosen=null;
-      for(const item of candidates){
-        const pts=parseKml(item.text);
-        if(pts.length>=3&&(!chosen||pts.length>chosen.points.length))chosen={name:item.name,points:pts};
+      for(const item of docs){
+        const result=parseKml(item.text);
+        if(result.points.length>=3&&(!chosen||result.points.length>chosen.points.length))chosen={...result,name:item.name};
       }
-      if(!chosen)throw new Error('O arquivo foi aberto, mas não encontrei uma sequência com pelo menos 3 coordenadas. O arquivo precisa conter as coordenadas do contorno do terreno.');
+      if(!chosen)throw new Error('Não encontrei pelo menos três coordenadas de vértices no arquivo.');
       const p=chosen.points,A=areaM2(p),P=perimeter(p);
       const center={lat:p.reduce((s,x)=>s+x.lat,0)/p.length,lng:p.reduce((s,x)=>s+x.lng,0)/p.length};
       const areaLabel=fmt(A/10000,4)+' ha ('+fmt(A,2)+' m²)';
@@ -806,17 +788,17 @@ convertKmzBtn.onclick=async()=>{
       el('surveyAreaValue').textContent=areaLabel;
       el('surveyPerimeterValue').textContent=fmt(P,2)+' m';
       el('surveyCenterValue').textContent=fmt(center.lat,6)+', '+fmt(center.lng,6);
-
-      // Preenche automaticamente os campos de identificação/entrega existentes.
-      const areaField=el('clientArea');if(areaField)areaField.value=areaLabel;
-      const nameField=el('propertyName');if(nameField&&!nameField.value)nameField.value=file.name.replace(/\.(kmz|kml)$/i,'');
-      const projectField=el('projectName');if(projectField&&!projectField.value)projectField.value=file.name.replace(/\.(kmz|kml)$/i,'');
-      const notes=el('clientNotes');
-      const reportLine='Levantamento importado: '+file.name+' | KML: '+chosen.name+' | '+p.length+' vértices | Área: '+areaLabel+' | Perímetro: '+fmt(P,2)+' m | Centro: '+fmt(center.lat,6)+', '+fmt(center.lng,6);
-      if(notes){const old=(notes.value||'').split('\n').filter(x=>!x.startsWith('Levantamento importado:')).join('\n').trim();notes.value=(old?old+'\n':'')+reportLine;}
-      window.wbAeroImportedSurvey={fileName:file.name,kmlFile:chosen.name,vertices:p,areaM2:A,areaHa:A/10000,perimeterM:P,center};
-      setStatus('Importação concluída: '+p.length+' coordenadas extraídas de '+chosen.name+'. Os campos de vértices, área, perímetro e centro foram preenchidos automaticamente.',true);
-    }catch(err){reset();window.wbAeroImportedSurvey=null;setStatus('Erro na importação: '+(err&&err.message?err.message:String(err)),false);}
+      if(el('clientArea'))el('clientArea').value=areaLabel;
+      if(el('propertyName')&&!el('propertyName').value)el('propertyName').value=file.name.replace(/\.(kmz|kml)$/i,'');
+      if(el('projectName')&&!el('projectName').value)el('projectName').value=file.name.replace(/\.(kmz|kml)$/i,'');
+      const line='Levantamento importado: '+file.name+' | '+p.length+' coordenadas | Área: '+areaLabel+' | Perímetro: '+fmt(P,2)+' m | Centro: '+fmt(center.lat,6)+', '+fmt(center.lng,6);
+      if(el('clientNotes')){const n=el('clientNotes'),old=(n.value||'').split('\n').filter(x=>!x.startsWith('Levantamento importado:')).join('\n').trim();n.value=(old?old+'\n':'')+line;}
+      window.wbAeroImportedSurvey={fileName:file.name,kmlFile:chosen.name,vertices:p,areaM2:A,areaHa:A/10000,perimeterM:P,center,sourceKind:chosen.kind};
+      // Mantém a geometria importada disponível ao PDF e às demais rotinas da página.
+      if(typeof points!=='undefined'){points=p.map(x=>({lat:x.lat,lng:x.lng}));}
+      if(typeof update==='function'){try{update();}catch(e){}}
+      message('Importação concluída: '+p.length+' coordenadas extraídas ('+chosen.kind+'). Campos preenchidos automaticamente.',true);
+    }catch(err){reset();window.wbAeroImportedSurvey=null;message('Erro ao importar: '+(err&&err.message?err.message:String(err)),false);}
     finally{input.value='';}
   });
 })();
