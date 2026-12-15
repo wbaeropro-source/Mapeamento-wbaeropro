@@ -249,11 +249,11 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:#25a9d0;box-sh
 </div>
 </div><section class="procedure-page hidden-page" id="procedurePage"><div class="page-heading"><button class="secondary back-button" id="procedureHome">← INÍCIO</button><button class="secondary back-button" id="procedureMapping" type="button" style="display:none" aria-hidden="true" tabindex="-1">MAPEAMENTO</button><div><h1>PROCESSAMENTO DE IMAGENS</h1><p>Confira o levantamento, organize as fotos e gere o PDF de entrega.</p></div></div>
 <div class="panel" id="surveyImportPanel" style="margin-top:12px">
-  <h2>Importar levantamento KMZ / KML</h2>
-  <p class="small">Importe um KMZ ou KML de qualquer programa compatível. O WB Aero Pro extrai os dados automaticamente, calcula as medidas e preenche o relatório.</p>
+  <h2>Importar levantamento KML</h2>
+  <p class="small">Selecione somente um arquivo KML. O WB Aero Pro extrai os dados disponíveis, atualiza o mapa, calcula as medidas e preenche o relatório.</p>
   <div class="actions">
-    <button class="filebtn" id="importSurveyBtn" type="button">IMPORTAR E PROCESSAR KMZ / KML</button>
-    <input id="processingSurveyFile" class="hidden" type="file" accept=".kmz,.kml,application/vnd.google-earth.kmz,application/vnd.google-earth.kml+xml"/>
+    <button class="filebtn" id="importSurveyBtn" type="button">IMPORTAR KML</button>
+    <input id="processingSurveyFile" class="hidden" type="file" accept=".kml,application/vnd.google-earth.kml+xml"/>
 
   </div>
   <div class="stats" style="grid-template-columns:repeat(2,minmax(0,1fr));margin-top:12px">
@@ -768,22 +768,16 @@ convertKmzBtn.onclick=async()=>{
     const file=input.files&&input.files[0];if(!file)return;
     reset();message('Abrindo arquivo e lendo as coordenadas...',true);
     try{
-      const ext=file.name.split('.').pop().toLowerCase();let docs=[];
-      if(ext==='kml')docs=[{name:file.name,text:await file.text()}];
-      else if(ext==='kmz'){
-        if(!window.JSZip)throw new Error('Biblioteca KMZ indisponível. Recarregue a página com conexão à internet.');
-        const zip=await JSZip.loadAsync(file);
-        const entries=Object.values(zip.files).filter(f=>!f.dir&&/\.kml$/i.test(f.name));
-        if(!entries.length)throw new Error('O KMZ não contém KML interno.');
-        for(const entry of entries)docs.push({name:entry.name,text:await entry.async('string')});
-      }else throw new Error('Escolha um arquivo KMZ ou KML.');
+      const ext=file.name.split('.').pop().toLowerCase();
+      if(ext!=='kml')throw new Error('Formato não suportado. Selecione somente um arquivo .KML.');
+      const docs=[{name:file.name,text:await file.text()}];
       let chosen=null;
       for(const item of docs){
         const result=parseKml(item.text);
         if(result.points.length>=3&&(!chosen||result.points.length>chosen.points.length))chosen={...result,name:item.name,xml:item.text};
       }
       if(!chosen)throw new Error('Não encontrei pelo menos três coordenadas de vértices no arquivo.');
-      const p=chosen.points,A=areaM2(p),P=perimeter(p);window.wbAeroImportedKmlText=chosen.xml;window.wbAeroImportedKmlName=chosen.name;window.wbAeroImportedWasKmz=ext==='kmz';
+      const p=chosen.points,A=areaM2(p),P=perimeter(p);window.wbAeroImportedKmlText=chosen.xml;window.wbAeroImportedKmlName=chosen.name;
       const center={lat:p.reduce((s,x)=>s+x.lat,0)/p.length,lng:p.reduce((s,x)=>s+x.lng,0)/p.length};
       const areaLabel=fmt(A/10000,4)+' ha ('+fmt(A,2)+' m²)';
       el('surveyVertexCount').textContent=String(p.length);
@@ -791,15 +785,22 @@ convertKmzBtn.onclick=async()=>{
       el('surveyPerimeterValue').textContent=fmt(P,2)+' m';
       el('surveyCenterValue').textContent=fmt(center.lat,6)+', '+fmt(center.lng,6);
       if(el('clientArea'))el('clientArea').value=areaLabel;
-      if(el('propertyName')&&!el('propertyName').value)el('propertyName').value=file.name.replace(/\.(kmz|kml)$/i,'');
-      if(el('projectName')&&!el('projectName').value)el('projectName').value=file.name.replace(/\.(kmz|kml)$/i,'');
+      const importedName=file.name.replace(/\.kml$/i,'');
+      if(el('propertyName')&&!el('propertyName').value)el('propertyName').value=importedName;
+      if(el('projectName')&&(!el('projectName').value||el('projectName').value==='Meu levantamento'))el('projectName').value=importedName;
       const line='Levantamento importado: '+file.name+' | '+p.length+' coordenadas | Área: '+areaLabel+' | Perímetro: '+fmt(P,2)+' m | Centro: '+fmt(center.lat,6)+', '+fmt(center.lng,6);
       if(el('clientNotes')){const n=el('clientNotes'),old=(n.value||'').split('\n').filter(x=>!x.startsWith('Levantamento importado:')).join('\n').trim();n.value=(old?old+'\n':'')+line;}
       window.wbAeroImportedSurvey={fileName:file.name,kmlFile:chosen.name,vertices:p,areaM2:A,areaHa:A/10000,perimeterM:P,center,sourceKind:chosen.kind};
       // Mantém a geometria importada disponível ao PDF e às demais rotinas da página.
       if(typeof points!=='undefined'){points=p.map(x=>({lat:x.lat,lng:x.lng}));}
-      if(typeof update==='function'){try{update();}catch(e){}}
-      message('Importação concluída: '+p.length+' coordenadas extraídas ('+chosen.kind+'). Campos preenchidos automaticamente.',true);
+      // Limpa qualquer grade antiga e atualiza todas as medidas usadas pelo mapa e pelo PDF.
+      if(typeof gridPlan!=='undefined')gridPlan=null;
+      if(typeof clearGridLayers==='function')clearGridLayers();
+      if(typeof update==='function')update();
+      if(typeof map!=='undefined'&&map&&p.length){map.invalidateSize();map.fitBounds(L.latLngBounds(p.map(x=>[x.lat,x.lng])).pad(0.12),{animate:false});}
+      // Registra os dados geométricos completos para o relatório e para consultas futuras na sessão.
+      window.wbAeroImportedSurvey={fileName:file.name,kmlFile:chosen.name,vertices:p,areaM2:A,areaHa:A/10000,perimeterM:P,center,sourceKind:chosen.kind,sideLengths:p.map((point,i)=>({from:i+1,to:(i+1)%p.length+1,meters:dist(point,p[(i+1)%p.length])})),importedAt:new Date().toISOString()};
+      message('Importação concluída: '+p.length+' vértices. Mapa, área, hectares, perímetro, lados e campos do relatório atualizados automaticamente.',true);
     }catch(err){reset();window.wbAeroImportedSurvey=null;message('Erro ao importar: '+(err&&err.message?err.message:String(err)),false);}
     finally{input.value='';}
   });
