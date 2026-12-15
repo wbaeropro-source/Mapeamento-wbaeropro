@@ -99,7 +99,7 @@ input,select{width:100%;border:1px solid #d5e1e9;border-radius:10px;padding:11px
 <div class="small" id="accuracyNotice" style="margin-top:8px">A grade, GSD, área e quantidade de fotos são estimativas de planejamento, não uma medição certificada. O GPS comum do drone/celular pode deslocar o mapa em metros. Para precisão absoluta profissional, levante GCPs e checkpoints com GNSS RTK ou estação total e valide o relatório de qualidade no software fotogramétrico.</div>
 
 <div class="stats"><div class="stat"><b id="areaM2">0,00 m²</b><span>Área marcada</span></div><div class="stat"><b id="areaHa">0,0000 ha</b><span>Área em hectares</span></div><div class="stat"><b id="perimeter">0,00 m</b><span>Perímetro total</span></div><div class="stat"><b id="count">0</b><span>Pontos marcados</span></div></div><div class="panel" style="margin-top:10px"><h2>Medidas dos lados</h2><div id="sideMeasurements" class="small">Marque pelo menos dois pontos para calcular as distâncias em metros.</div></div><div class="stats" style="grid-template-columns:repeat(2,minmax(0,1fr))"><div class="stat"><b id="gridLines">—</b><span>Faixas previstas</span></div><div class="stat"><b id="gridPhotos">—</b><span>Fotos estimadas</span></div><div class="stat"><b id="gridTime">—</b><span>Tempo estimado</span></div><div class="stat"><b id="gridInterval">—</b><span>Intervalo de captura calculado</span></div></div>
-<div class="panel" style="margin-top:12px"><h2>Exportar levantamento</h2><div class="actions"><button id="kml">Baixar KML</button><button class="secondary" id="json">Salvar projeto JSON</button><button class="secondary" id="csv">Exportar pontos CSV</button><button id="pdfReport">Gerar relatório PDF</button><label class="filebtn secondary">Abrir projeto JSON <input accept=".json,application/json" class="hidden" id="openProject" type="file"/></label></div><p class="small">KML serve para visualizar limites e pontos em programas geográficos. Não é, por si só, uma missão de voo DJI.</p></div>
+<div class="panel" style="margin-top:12px"><h2>Exportar levantamento</h2><div class="actions"><label class="filebtn secondary">Importar KMZ DJI <input accept=".kmz,application/vnd.google-earth.kmz" class="hidden" id="djiKmzInput" type="file"/></label><button id="convertDjiKmz" disabled>Converter missão para 2D/3D</button><button class="secondary" id="kml">Baixar KML</button><button class="secondary" id="json">Salvar projeto JSON</button><button class="secondary" id="csv">Exportar pontos CSV</button><button id="pdfReport">Gerar relatório PDF</button><label class="filebtn secondary">Abrir projeto JSON <input accept=".json,application/json" class="hidden" id="openProject" type="file"/></label></div><p class="small" id="kmzStatus">Importe um KMZ de missão DJI para usar como modelo. A conversão experimental ainda exige validação no DJI Fly antes de qualquer voo.</p></div>
 </section><aside>
 
 </aside></div><div class="panel mapping-bottom-nav" style="margin-top:16px">
@@ -121,7 +121,7 @@ input,select{width:100%;border:1px solid #d5e1e9;border-radius:10px;padding:11px
 </div>
 </section></section>
 <div class="footer">WB Aero Pro · Planejamento de mapeamento aéreo · Os dados permanecem neste dispositivo até você exportar o projeto.</div></main>
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="https://cdn.jsdelivr.net/npm/exifr@7.1.3/dist/full.umd.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script><script src="https://unpkg.com/@google/model-viewer/dist/model-viewer.min.js" type="module"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script><script src="https://cdn.jsdelivr.net/npm/exifr@7.1.3/dist/full.umd.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script><script src="https://unpkg.com/@google/model-viewer/dist/model-viewer.min.js" type="module"></script>
 <script>
 const map=L.map('map',{zoomControl:true,preferCanvas:true,zoomSnap:0.1,zoomDelta:0.5,wheelPxPerZoomLevel:80,maxZoom:22,zoomAnimation:true}).setView([-10.7,-37.4],13);const street=L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:20,attribution:'© OpenStreetMap'});const sat=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxNativeZoom:18,maxZoom:22,keepBuffer:8,updateWhenIdle:true,updateWhenZooming:false,attribution:'Tiles © Esri'}).addTo(map);let satellite=true;L.control.scale({metric:true,imperial:false}).addTo(map);let points=[],markers=[],poly=null,photoRows=[],gridPlan=null,gridLayers=[],captureLayers=[];
 const fmt=(n,d=2)=>Number(n).toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d});
@@ -294,4 +294,100 @@ if(y>260){doc.addPage();y=20}else y+=8;doc.setFontSize(8);doc.setTextColor(95,10
 document.getElementById('serviceDate').value=new Date().toLocaleDateString('en-CA');
 
 // Todos os painéis permanecem abertos para manter as ferramentas visíveis e fáceis de acessar.
+
+// Importação e conversão experimental de KMZ DJI (WPML).
+let importedDjiKmz=null, importedDjiTemplate=null, importedDjiWaylines=null;
+const kmzInput=document.getElementById('djiKmzInput'), kmzStatus=document.getElementById('kmzStatus'), convertKmzBtn=document.getElementById('convertDjiKmz');
+function xmlText(doc, tag, value){const el=doc.getElementsByTagNameNS('http://www.uav.com/wpmz/1.0.2',tag)[0];if(el)el.textContent=String(value);}
+function wpmlEl(doc,tag){return doc.getElementsByTagNameNS('http://www.uav.com/wpmz/1.0.2',tag)[0]||null;}
+kmzInput.onchange=async()=>{
+  const file=kmzInput.files?.[0]; if(!file)return;
+  try{
+    if(!window.JSZip)throw new Error('Biblioteca ZIP não carregou. Verifique a internet.');
+    const zip=await JSZip.loadAsync(file);
+    const templateFile=zip.file('wpmz/template.kml'), wayFile=zip.file('wpmz/waylines.wpml');
+    if(!templateFile||!wayFile)throw new Error('KMZ não contém wpmz/template.kml e wpmz/waylines.wpml.');
+    importedDjiTemplate=await templateFile.async('string');
+    importedDjiWaylines=await wayFile.async('string');
+    const parser=new DOMParser();
+    const td=parser.parseFromString(importedDjiTemplate,'application/xml');
+    const wd=parser.parseFromString(importedDjiWaylines,'application/xml');
+    if(td.querySelector('parsererror')||wd.querySelector('parsererror'))throw new Error('Os arquivos KML/WPML estão inválidos.');
+    const drone=wpmlEl(wd,'droneEnumValue')?.textContent||'não identificado';
+    const placemarks=[...wd.getElementsByTagName('Placemark')];
+    importedDjiKmz={name:file.name,zip,templateDoc:td,wayDoc:wd,placemarkCount:placemarks.length};
+    convertKmzBtn.disabled=false;
+    kmzStatus.textContent=`KMZ carregado: ${file.name}. ${placemarks.length} pontos de passagem encontrados; código de aeronave ${drone}. Marque a área no mapa e gere a grade 2D/3D antes de converter.`;
+    // If a DJI waypoint file contains at least 3 points, use its coordinates to seed the map.
+    if(points.length<3&&placemarks.length>=3){
+      const imported=[];
+      placemarks.forEach(pm=>{const c=pm.getElementsByTagName('coordinates')[0]?.textContent.trim().split(/[\\s,]+/);if(c?.length>=2){const lng=Number(c[0]),lat=Number(c[1]);if(Number.isFinite(lat)&&Number.isFinite(lng))imported.push({lat,lng});}});
+      if(imported.length>=3){points=imported;update();map.fitBounds(points.map(p=>[p.lat,p.lng]));refreshAutomaticPlan();}
+    }
+  }catch(err){importedDjiKmz=null;convertKmzBtn.disabled=true;kmzStatus.textContent='Falha ao importar KMZ: '+err.message;alert(kmzStatus.textContent);}
+};
+convertKmzBtn.onclick=async()=>{
+  try{
+    if(!importedDjiKmz)throw new Error('Importe primeiro o KMZ original do DJI Fly.');
+    if(points.length<3)throw new Error('Marque ou importe pelo menos três vértices do terreno.');
+    if(!generateGrid(true)||!gridPlan)throw new Error('Não foi possível gerar a grade 2D/3D.');
+    // Preserve mission-level settings from the DJI sample and replace its waypoint list.
+    const parser=new DOMParser(), wp=parser.parseFromString(importedDjiWaylines,'application/xml');
+    const template=parser.parseFromString(importedDjiTemplate,'application/xml');
+    const ns='http://www.uav.com/wpmz/1.0.2', kmlns='http://www.opengis.net/kml/2.2';
+    const folder=wp.getElementsByTagName('Folder')[0]; if(!folder)throw new Error('WPML não contém uma pasta de wayline compatível.');
+    const sample=folder.getElementsByTagName('Placemark')[0]; if(!sample)throw new Error('Missão de referência não contém ponto-modelo.');
+    const lat0=points.reduce((a,p)=>a+p.lat,0)/points.length,lon0=points.reduce((a,p)=>a+p.lng,0)/points.length;
+    const f=readFlight(), all=[];
+    // Recria pontos sequenciais sobre as linhas calculadas; inclui os pontos de captura estimados.
+    const footprint=cameraFootprint(f.altitude_m), angle=(f.line_rotation_deg||0)*Math.PI/180;
+    const u={x:Math.sin(angle),y:Math.cos(angle)}, n={x:Math.cos(angle),y:-Math.sin(angle)};
+    const xy=points.map(p=>localXY(p,lat0,lon0));
+    const polyXY=xy, passAngles=gridPlan.mode==='3d'?[angle,angle+Math.PI/2]:[angle];
+    passAngles.forEach(a=>{
+      const uu={x:Math.sin(a),y:Math.cos(a)},nn={x:Math.cos(a),y:-Math.sin(a)};
+      const proj=polyXY.map(p=>p.x*nn.x+p.y*nn.y),lo=Math.min(...proj),hi=Math.max(...proj);
+      const across=footprint.width*Math.abs(Math.cos(a))+footprint.height*Math.abs(Math.sin(a));
+      const along=footprint.width*Math.abs(Math.sin(a))+footprint.height*Math.abs(Math.cos(a));
+      const spacing=Math.max(1,across*(1-f.side_overlap_pct/100)),step=Math.max(1,along*(1-f.front_overlap_pct/100));
+      for(let off=lo+spacing/2;off<hi;off+=spacing){
+        const intersections=[];
+        for(let i=0;i<polyXY.length;i++){const A=polyXY[i],B=polyXY[(i+1)%polyXY.length],da=A.x*nn.x+A.y*nn.y-off,db=B.x*nn.x+B.y*nn.y-off;if((da<=0&&db>0)||(db<=0&&da>0)){const t=da/(da-db);intersections.push((A.x+(B.x-A.x)*t)*uu.x+(A.y+(B.y-A.y)*t)*uu.y);}}
+        intersections.sort((x,y)=>x-y);
+        for(let j=0;j+1<intersections.length;j+=2){const start=intersections[j],end=intersections[j+1];if(end-start<1)continue;const count=Math.max(1,Math.floor((end-start)/step)+1);for(let k=0;k<count;k++){const t=k===count-1?end:start+k*step;const q={x:uu.x*t+nn.x*off,y:uu.y*t+nn.y*off};const ll=fromLocal(q,lat0,lon0);all.push({lat:ll.lat,lng:ll.lng});}}
+      }
+    });
+    if(all.length<2)throw new Error('A grade não gerou pontos de passagem.');
+    const newFolder=folder.cloneNode(true);
+    [...newFolder.getElementsByTagName('Placemark')].forEach(pm=>pm.parentNode.removeChild(pm));
+    const oldFields=['templateId','waylineId','distance','duration','autoFlightSpeed'];
+    const setField=(parent,tag,val)=>{let el=parent.getElementsByTagNameNS(ns,tag)[0];if(!el){el=wp.createElementNS(ns,'wpml:'+tag);parent.appendChild(el);}el.textContent=String(val);};
+    setField(newFolder,'templateId',0);setField(newFolder,'waylineId',0);setField(newFolder,'autoFlightSpeed',f.speed_m_s);
+    const photoSpacing=Math.max(0.5,along*(1-f.front_overlap_pct/100)), interval=photoSpacing/f.speed_m_s;
+    all.forEach((pt,i)=>{
+      const pm=sample.cloneNode(true),coord=pm.getElementsByTagName('coordinates')[0];if(!coord)throw new Error('Ponto-modelo sem coordenadas.');
+      coord.textContent=`${pt.lng.toFixed(10)},${pt.lat.toFixed(10)},0`;
+      setField(pm,'index',i);setField(pm,'executeHeight',f.altitude_m);setField(pm,'waypointSpeed',f.speed_m_s);
+      // Replace old inspection actions with a camera capture action on every generated waypoint.
+      [...pm.getElementsByTagNameNS(ns,'actionGroup')].forEach(el=>el.parentNode.removeChild(el));
+      const group=wp.createElementNS(ns,'wpml:actionGroup');setField(group,'actionGroupId',i);setField(group,'actionGroupStartIndex',i);setField(group,'actionGroupEndIndex',i);setField(group,'actionGroupMode','sequence');
+      const trigger=wp.createElementNS(ns,'wpml:actionTrigger');const triggerType=wp.createElementNS(ns,'wpml:actionTriggerType');triggerType.textContent='reachPoint';trigger.appendChild(triggerType);group.appendChild(trigger);
+      const action=wp.createElementNS(ns,'wpml:action');const aid=wp.createElementNS(ns,'wpml:actionId');aid.textContent='0';action.appendChild(aid);
+      const func=wp.createElementNS(ns,'wpml:actionActuatorFunc');func.textContent='takePhoto';action.appendChild(func);
+      const param=wp.createElementNS(ns,'wpml:actionActuatorFuncParam');const payload=wp.createElementNS(ns,'wpml:payloadPositionIndex');payload.textContent='0';param.appendChild(payload);action.appendChild(param);group.appendChild(action);pm.appendChild(group);
+      newFolder.appendChild(pm);
+    });
+    const oldFolder=folder;oldFolder.parentNode.replaceChild(newFolder,oldFolder);
+    const setDoc=(doc,tag,val)=>{const el=doc.getElementsByTagNameNS(ns,tag)[0];if(el)el.textContent=String(val);};
+    setDoc(wp,'finishAction',document.getElementById('afterFlightAction').value==='rth'?'goHome':document.getElementById('afterFlightAction').value==='land'?'noAction':'noAction');
+    setDoc(wp,'globalTransitionalSpeed',f.speed_m_s);setDoc(template,'globalTransitionalSpeed',f.speed_m_s);
+    setDoc(template,'finishAction',document.getElementById('afterFlightAction').value==='rth'?'goHome':'noAction');
+    const xml=new XMLSerializer(), zip=new JSZip();
+    zip.file('wpmz/template.kml',xml.serializeToString(template));
+    zip.file('wpmz/waylines.wpml',xml.serializeToString(wp));
+    const blob=await zip.generateAsync({type:'blob',compression:'DEFLATE'});
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=safeName()+'_missao_WB_Aero_Pro_EXPERIMENTAL.kmz';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500);
+    kmzStatus.textContent=`KMZ experimental gerado com ${all.length} pontos. Não use em voo real: valide a importação e os comandos de câmera no DJI Fly primeiro.`;
+  }catch(err){kmzStatus.textContent='Não foi possível converter: '+err.message;alert(kmzStatus.textContent);}
+};
 </script></body></html>
