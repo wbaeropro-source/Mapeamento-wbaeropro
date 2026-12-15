@@ -680,132 +680,63 @@ convertKmzBtn.onclick=async()=>{
   }catch(err){kmzStatus.textContent='Falha ao gerar KMZ DJI/WPML: '+(err?.message||err);alert(kmzStatus.textContent);}
 };
 
-// Importação robusta de levantamento KML/KMZ: prioriza o anel externo de Polygon,
-// aceita namespaces KML diferentes e não mistura Placemark/Point com os vértices do limite.
+// Importação robusta de levantamento KML/KMZ (estrutura KML aninhada e namespaces).
 (function(){
   const input=document.getElementById('processingSurveyFile');
   if(!input) return;
   const status=document.getElementById('processingSurveyStatus');
+  const byId=id=>document.getElementById(id);
   const fmtBR=(n,d=2)=>Number(n).toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d});
-
-  function elementsByLocalName(root,name){
-    return Array.from(root.getElementsByTagName('*')).filter(el=>(el.localName||el.nodeName.split(':').pop()).toLowerCase()===name.toLowerCase());
+  function descendants(root,name){
+    const wanted=String(name).toLowerCase();let nodes=[];
+    try{nodes=Array.from(root.getElementsByTagNameNS('*',name));}catch(e){}
+    if(!nodes.length){try{nodes=Array.from(root.getElementsByTagName('*')).filter(el=>(el.localName||el.nodeName.split(':').pop()).toLowerCase()===wanted);}catch(e){}}
+    return nodes;
   }
   function parseCoordinateList(raw){
-    const out=[];
-    String(raw||'').trim().split(/\s+/).forEach(token=>{
-      const parts=token.split(',');
-      if(parts.length<2)return;
-      const lng=Number(parts[0]),lat=Number(parts[1]);
-      if(Number.isFinite(lat)&&Number.isFinite(lng)&&Math.abs(lat)<=90&&Math.abs(lng)<=180){
-        const p={lat,lng},last=out[out.length-1];
-        if(!last||Math.abs(last.lat-lat)>1e-9||Math.abs(last.lng-lng)>1e-9)out.push(p);
-      }
-    });
-    if(out.length>3){
-      const first=out[0],last=out[out.length-1];
-      if(Math.abs(first.lat-last.lat)<1e-9&&Math.abs(first.lng-last.lng)<1e-9)out.pop();
-    }
-    return out;
+    const out=[];String(raw||'').trim().split(/\s+/).forEach(token=>{const parts=token.split(',');if(parts.length<2)return;const lng=Number(parts[0]),lat=Number(parts[1]);if(Number.isFinite(lat)&&Number.isFinite(lng)&&Math.abs(lat)<=90&&Math.abs(lng)<=180){const p={lat,lng},last=out[out.length-1];if(!last||Math.abs(last.lat-lat)>1e-9||Math.abs(last.lng-lng)>1e-9)out.push(p);}});
+    if(out.length>3){const a=out[0],b=out[out.length-1];if(Math.abs(a.lat-b.lat)<1e-9&&Math.abs(a.lng-b.lng)<1e-9)out.pop();}return out;
   }
+  function polygonVertices(poly){const outer=descendants(poly,'outerBoundaryIs')[0];const ring=(outer&&descendants(outer,'LinearRing')[0])||descendants(poly,'LinearRing')[0];let coord=ring&&descendants(ring,'coordinates')[0];if(!coord)coord=descendants(poly,'coordinates')[0];return coord?parseCoordinateList(coord.textContent):[];}
   function extractPolygonCoordinates(doc){
-    const polygons=elementsByLocalName(doc,'Polygon');
-    for(const polygon of polygons){
-      // O limite do terreno é o anel externo; anéis internos representam buracos.
-      const outer=elementsByLocalName(polygon,'outerBoundaryIs')[0];
-      const ring=outer&&elementsByLocalName(outer,'LinearRing')[0];
-      const coord=ring&&elementsByLocalName(ring,'coordinates')[0];
-      const vertices=coord?parseCoordinateList(coord.textContent):[];
-      if(vertices.length>=3)return vertices;
-    }
-    // Compatibilidade com KMLs que omitem o wrapper Polygon/outerBoundaryIs.
-    const rings=elementsByLocalName(doc,'LinearRing');
-    for(const ring of rings){
-      const coord=elementsByLocalName(ring,'coordinates')[0];
-      const vertices=coord?parseCoordinateList(coord.textContent):[];
-      if(vertices.length>=3)return vertices;
-    }
+    for(const polygon of descendants(doc,'Polygon')){const v=polygonVertices(polygon);if(v.length>=3)return v;}
+    for(const ring of descendants(doc,'LinearRing')){const c=descendants(ring,'coordinates')[0],v=c?parseCoordinateList(c.textContent):[];if(v.length>=3)return v;}
+    // Fallback para exportadores que entregam o contorno como LineString fechado.
+    for(const line of descendants(doc,'LineString')){const c=descendants(line,'coordinates')[0],v=c?parseCoordinateList(c.textContent):[];if(v.length>=4){const a=v[0],b=v[v.length-1];if(Math.abs(a.lat-b.lat)<1e-7&&Math.abs(a.lng-b.lng)<1e-7)return v.slice(0,-1);}}
     return [];
   }
-  function polygonPerimeter(arr){
-    if(arr.length<2)return 0;
-    let total=0;
-    for(let i=0;i<arr.length;i++)total+=dist(arr[i],arr[(i+1)%arr.length]);
-    return total;
-  }
-  function readNameAndDescription(doc){
-    const placemarks=elementsByLocalName(doc,'Placemark');
-    const polygonPlacemark=placemarks.find(pm=>elementsByLocalName(pm,'Polygon').length);
-    const target=polygonPlacemark||doc;
-    const name=elementsByLocalName(target,'name')[0]?.textContent?.trim()||'';
-    const desc=elementsByLocalName(target,'description')[0]?.textContent?.trim()||'';
-    return {name,desc};
-  }
-  function parseKml(text){
-    const doc=new DOMParser().parseFromString(text,'application/xml');
-    if(doc.getElementsByTagName('parsererror').length)throw new Error('O conteúdo KML está inválido ou corrompido.');
-    return {doc,vertices:extractPolygonCoordinates(doc)};
-  }
-
+  function polygonPerimeter(arr){let total=0;for(let i=0;i<arr.length;i++)total+=dist(arr[i],arr[(i+1)%arr.length]);return total;}
+  function readNameAndDescription(doc){const pms=descendants(doc,'Placemark'),pm=pms.find(x=>descendants(x,'Polygon').length),target=pm||doc;return{name:descendants(target,'name')[0]?.textContent?.trim()||'',desc:descendants(target,'description')[0]?.textContent?.trim()||''};}
+  function parseKml(text){const doc=new DOMParser().parseFromString(text,'application/xml');if(doc.getElementsByTagName('parsererror').length)throw new Error('O conteúdo KML está inválido ou corrompido.');return{doc,vertices:extractPolygonCoordinates(doc)};}
+  function resetMetrics(){['surveyVertexCount','surveyAreaValue','surveyPerimeterValue','surveyCenterValue'].forEach(id=>{if(byId(id))byId(id).textContent='—';});}
   input.addEventListener('change',async()=>{
-    const file=input.files&&input.files[0];if(!file)return;
-    status.textContent='Lendo arquivo e procurando o polígono do levantamento...';
-    status.style.color='';
+    const file=input.files&&input.files[0];if(!file)return;status.textContent='Lendo arquivo e procurando o limite do terreno...';status.style.color='';resetMetrics();
     try{
-      const ext=file.name.split('.').pop().toLowerCase();
-      if(!['kml','kmz'].includes(ext))throw new Error('Formato não suportado. Selecione um arquivo .KMZ ou .KML.');
+      const ext=file.name.split('.').pop().toLowerCase();if(!['kml','kmz'].includes(ext))throw new Error('Formato não suportado. Selecione um arquivo .KMZ ou .KML.');
       let selected=null;
       if(ext==='kmz'){
         if(!window.JSZip)throw new Error('A biblioteca de leitura KMZ não carregou. Verifique a internet e tente novamente.');
-        const zip=await JSZip.loadAsync(file);
-        const entries=Object.values(zip.files).filter(x=>!x.dir&&/\.kml$/i.test(x.name));
-        if(!entries.length)throw new Error('O KMZ não contém nenhum arquivo KML.');
-        // Não presume que doc.kml seja o limite: procura em todos os KMLs do pacote
-        // e escolhe o primeiro que realmente contenha um Polygon com três ou mais vértices.
-        const ordered=entries.sort((a,b)=>{
-          const score=x=>(/(^|\/)doc\.kml$/i.test(x.name)?0:/(^|\/)template\.kml$/i.test(x.name)?1:2);
-          return score(a)-score(b);
-        });
-        for(const entry of ordered){
-          const parsed=parseKml(await entry.async('string'));
-          if(parsed.vertices.length>=3){selected={...parsed,entryName:entry.name};break;}
-        }
-        if(!selected)throw new Error('O KMZ foi aberto, mas nenhum dos arquivos KML internos contém um polígono fechado com pelo menos três vértices.');
-      }else{
-        selected=parseKml(await file.text());
-        if(selected.vertices.length<3)throw new Error('O KML não contém um polígono com pelo menos três vértices. O sistema procura o limite em Polygon > outerBoundaryIs > LinearRing.');
-      }
-      const {doc,vertices}=selected;
-      const area=polygonArea(vertices),perimeter=polygonPerimeter(vertices);
-      const center={lat:vertices.reduce((a,p)=>a+p.lat,0)/vertices.length,lng:vertices.reduce((a,p)=>a+p.lng,0)/vertices.length};
-      const info=readNameAndDescription(doc);
-      const areaText=fmtBR(area/10000,4)+' ha ('+fmtBR(area,2)+' m²)';
-      const perimeterText=fmtBR(perimeter,2)+' m';
-      document.getElementById('surveyVertexCount').textContent=String(vertices.length);
-      document.getElementById('surveyAreaValue').textContent=areaText;
-      document.getElementById('surveyPerimeterValue').textContent=perimeterText;
-      document.getElementById('surveyCenterValue').textContent=fmtBR(center.lat,6)+', '+fmtBR(center.lng,6);
-      const clientArea=document.getElementById('clientArea');
-      if(clientArea)clientArea.value=areaText;
-      const propertyName=document.getElementById('propertyName');
-      if(propertyName&&info.name&&!propertyName.value)propertyName.value=info.name;
-      const notes=document.getElementById('clientNotes');
-      const autoNote='Arquivo importado: '+file.name+' | Vértices: '+vertices.length+' | Área calculada: '+areaText+' | Perímetro: '+perimeterText+' | Centro aproximado: '+fmtBR(center.lat,6)+', '+fmtBR(center.lng,6);
-      if(notes){
-        const previous=(notes.value||'').split('\n').filter(line=>!line.startsWith('Arquivo importado:')).join('\n').trim();
-        notes.value=(previous?previous+'\n':'')+autoNote;
-      }
+        const zip=await JSZip.loadAsync(file),entries=Object.values(zip.files).filter(x=>!x.dir&&/\.kml$/i.test(x.name));
+        if(!entries.length)throw new Error('O KMZ foi aberto, mas não contém arquivos KML internos.');
+        entries.sort((a,b)=>{const score=x=>(/(^|\/)doc\.kml$/i.test(x.name)?0:/(^|\/)template\.kml$/i.test(x.name)?1:2);return score(a)-score(b);});
+        const failures=[];
+        for(const entry of entries){try{const parsed=parseKml(await entry.async('string'));if(parsed.vertices.length>=3){selected={...parsed,entryName:entry.name};break;}}catch(e){failures.push(entry.name+': '+e.message);}}
+        if(!selected)throw new Error('O KMZ foi aberto e '+entries.length+' KML(s) foram analisados, mas nenhum apresentou limite fechado com três ou mais vértices. Confira se o contorno foi exportado como Polygon/LinearRing.'+(failures.length?' Detalhes: '+failures.join('; '):''));
+      }else{selected=parseKml(await file.text());if(selected.vertices.length<3)throw new Error('O KML não contém um polígono com pelo menos três vértices.');}
+      const vertices=selected.vertices,doc=selected.doc,area=polygonArea(vertices),perimeter=polygonPerimeter(vertices);
+      const center={lat:vertices.reduce((a,p)=>a+p.lat,0)/vertices.length,lng:vertices.reduce((a,p)=>a+p.lng,0)/vertices.length},info=readNameAndDescription(doc);
+      const areaText=fmtBR(area/10000,4)+' ha ('+fmtBR(area,2)+' m²)',perimeterText=fmtBR(perimeter,2)+' m';
+      byId('surveyVertexCount').textContent=String(vertices.length);byId('surveyAreaValue').textContent=areaText;byId('surveyPerimeterValue').textContent=perimeterText;byId('surveyCenterValue').textContent=fmtBR(center.lat,6)+', '+fmtBR(center.lng,6);
+      // Usa o mesmo polígono importado também nos cálculos e no PDF de entrega.
+      points=vertices.map(p=>({lat:p.lat,lng:p.lng}));if(typeof update==='function')update();
+      if(byId('clientArea'))byId('clientArea').value=areaText;
+      if(byId('propertyName')&&info.name&&!byId('propertyName').value)byId('propertyName').value=info.name;
+      if(byId('projectName')&&info.name&&!byId('projectName').value)byId('projectName').value=info.name;
+      if(byId('clientNotes')){const n=byId('clientNotes'),auto='Arquivo importado: '+file.name+' | KML: '+(selected.entryName||'arquivo KML')+' | Vértices: '+vertices.length+' | Área: '+areaText+' | Perímetro: '+perimeterText+' | Centro: '+fmtBR(center.lat,6)+', '+fmtBR(center.lng,6);const prev=(n.value||'').split('\n').filter(x=>!x.startsWith('Arquivo importado:')).join('\n').trim();n.value=(prev?prev+'\n':'')+auto;}
       window.wbAeroImportedSurvey={fileName:file.name,kmlEntry:selected.entryName||null,vertices,areaM2:area,areaHa:area/10000,perimeterM:perimeter,center,name:info.name,description:info.desc};
-      status.textContent='Importação concluída: '+file.name+'. '+vertices.length+' vértices encontrados'+(selected.entryName?' em '+selected.entryName:'')+'. Área, perímetro e centro calculados; a área foi preenchida no formulário de entrega. Confira os dados antes de gerar o PDF.';
-      status.style.color='#087449';
-    }catch(err){
-      status.textContent='Não foi possível importar: '+(err?.message||err);
-      status.style.color='#b42318';
-      document.getElementById('surveyVertexCount').textContent='—';
-      document.getElementById('surveyAreaValue').textContent='—';
-      document.getElementById('surveyPerimeterValue').textContent='—';
-      document.getElementById('surveyCenterValue').textContent='—';
-    }finally{input.value='';}
+      status.textContent='Importação concluída: '+file.name+'. '+vertices.length+' vértices encontrados'+(selected.entryName?' em '+selected.entryName:'')+'. Área, perímetro e centro calculados; dados enviados ao relatório PDF.';status.style.color='#087449';
+    }catch(err){status.textContent='Não foi possível importar: '+(err?.message||err);status.style.color='#b42318';resetMetrics();window.wbAeroImportedSurvey=null;}
+    finally{input.value='';}
   });
 })();
 
