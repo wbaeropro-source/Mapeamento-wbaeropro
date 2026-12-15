@@ -17,7 +17,11 @@ body{margin:0;background:radial-gradient(ellipse at top,#e5f2f8 0,#f3f7fa 42%,#e
 .brand{font-size:clamp(17px,3vw,22px);font-weight:850;letter-spacing:3px;color:#d8f4fb}
 .sub{display:none}
 .wrap{max-width:1450px;margin:auto;padding:16px}
-.grid{display:grid;grid-template-columns:minmax(0,1fr) 350px;gap:16px;align-items:start}
+.grid{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:start}
+.grid>aside{display:none}
+.mapbox{width:100%}
+#map{height:min(72vh,760px);min-height:520px;width:100%;background:#dce6ec}
+@media(max-width:900px){#map{height:62vh;min-height:420px}}
 .panel{background:#fff;border:1px solid #dce7ef;border-radius:17px;padding:16px;box-shadow:var(--shadow)}
 .panel h2{font-size:15px;font-weight:800;letter-spacing:.15px;margin:0 0 12px;color:#12324a}
 .mapbox{padding:0;overflow:hidden;border-radius:18px}
@@ -85,6 +89,13 @@ input,select{width:100%;border:1px solid #d5e1e9;border-radius:10px;padding:11px
 .steps li span{color:#617789;font-size:12px;line-height:1.5}
 .delivery-section{display:block!important;margin-top:14px}
 .project-blue-header{display:block;padding:20px 24px;margin:4px 0 14px;border-radius:28px}.project-blue-title{font-size:20px;font-weight:850;letter-spacing:1.4px;margin-bottom:12px;color:#fff}.project-blue-fields{display:grid;grid-template-columns:1fr 1fr;gap:14px}.project-blue-fields label{display:block;color:#d5edf7;font-size:13px;font-weight:750;margin:0 0 6px}.project-blue-fields input{width:100%;box-sizing:border-box;background:#f7fbfe;color:#142f43;border:1px solid #b8d8e8;border-radius:12px;padding:12px 14px;font-size:16px;min-height:48px}.project-blue-fields input::placeholder{color:#72899a}.project-blue-note{margin:10px 0 0;color:#c5e6f2;font-size:12px;line-height:1.45}@media(max-width:600px){.project-blue-header{padding:18px 16px;border-radius:22px}.project-blue-fields{grid-template-columns:1fr;gap:10px}}.project-header{margin:0 0 14px}.project-header-fields{display:grid;grid-template-columns:1fr 1fr;gap:14px}.project-header .notice{margin-top:10px}@media(max-width:600px){.project-header-fields{grid-template-columns:1fr}}.mapping-bottom-nav{border:1px solid #cfe3ef;background:#f8fcff}.mapping-bottom-nav .actions button{min-height:52px}@media(max-width:600px){.mapping-bottom-nav .actions{flex-direction:column}.mapping-bottom-nav .actions button{width:100%}.home-actions{grid-template-columns:1fr}.home-card{min-height:120px}.home-inner{padding:22px 16px}.page-heading{align-items:flex-start}.page-heading h1{font-size:17px}.procedure-page{padding:10px}}
+
+/* Layout de mapeamento inspirado no Pixpro: mapa amplo, sem coluna vazia. */
+.grid{grid-template-columns:minmax(0,1fr)!important}
+.grid>aside{display:none!important}
+.mapbox{width:100%}
+#map{height:min(72vh,760px)!important;min-height:520px!important;width:100%}
+@media(max-width:900px){#map{height:62vh!important;min-height:420px!important}}
 </style>
 </head><body>
 
@@ -99,7 +110,7 @@ input,select{width:100%;border:1px solid #d5e1e9;border-radius:10px;padding:11px
 <div class="small" id="accuracyNotice" style="margin-top:8px">A grade, GSD, área e quantidade de fotos são estimativas de planejamento, não uma medição certificada. O GPS comum do drone/celular pode deslocar o mapa em metros. Para precisão absoluta profissional, levante GCPs e checkpoints com GNSS RTK ou estação total e valide o relatório de qualidade no software fotogramétrico.</div>
 
 <div class="stats"><div class="stat"><b id="areaM2">0,00 m²</b><span>Área marcada</span></div><div class="stat"><b id="areaHa">0,0000 ha</b><span>Área em hectares</span></div><div class="stat"><b id="perimeter">0,00 m</b><span>Perímetro total</span></div><div class="stat"><b id="count">0</b><span>Pontos marcados</span></div></div><div class="panel" style="margin-top:10px"><h2>Medidas dos lados</h2><div id="sideMeasurements" class="small">Marque pelo menos dois pontos para calcular as distâncias em metros.</div></div><div class="stats" style="grid-template-columns:repeat(2,minmax(0,1fr))"><div class="stat"><b id="gridLines">—</b><span>Faixas previstas</span></div><div class="stat"><b id="gridPhotos">—</b><span>Fotos estimadas</span></div><div class="stat"><b id="gridTime">—</b><span>Tempo estimado</span></div><div class="stat"><b id="gridInterval">—</b><span>Intervalo de captura calculado</span></div></div>
-<div class="panel" style="margin-top:12px"><h2>Exportar levantamento</h2><div class="actions"><label class="filebtn secondary">Importar KMZ DJI <input accept=".kmz,application/vnd.google-earth.kmz" class="hidden" id="djiKmzInput" type="file"/></label><button id="convertDjiKmz" disabled>Converter missão para 2D/3D</button><button id="kml" class="hidden" type="button" aria-hidden="true" tabindex="-1">Exportação interna</button><button class="secondary" id="json">Salvar projeto JSON</button><button class="secondary" id="csv">Exportar pontos CSV</button><button id="pdfReport">Gerar relatório PDF</button><label class="filebtn secondary">Abrir projeto JSON <input accept=".json,application/json" class="hidden" id="openProject" type="file"/></label></div><p class="small" id="kmzStatus">Fluxo exclusivo KMZ: importe a missão de referência do DJI Fly, marque a área e gere a missão. A compatibilidade precisa ser conferida no DJI Fly, em solo, antes de qualquer voo.</p></div>
+<div class="panel" style="margin-top:12px"><h2>Exportar levantamento</h2><div class="actions"><label class="filebtn secondary">Importar KMZ DJI <input accept=".kmz,application/vnd.google-earth.kmz" class="hidden" id="djiKmzInput" type="file"/></label><button id="convertDjiKmz" disabled>BAIXAR KMZ</button><button id="kml" class="hidden" type="button" aria-hidden="true" tabindex="-1">Exportação interna</button><button class="secondary" id="json">Salvar projeto JSON</button><button class="secondary" id="csv">Exportar pontos CSV</button><button id="pdfReport">Gerar relatório PDF</button><label class="filebtn secondary">Abrir projeto JSON <input accept=".json,application/json" class="hidden" id="openProject" type="file"/></label></div><p class="small" id="kmzStatus">Fluxo exclusivo KMZ: importe a missão de referência do DJI Fly, marque a área e gere a missão. A compatibilidade precisa ser conferida no DJI Fly, em solo, antes de qualquer voo.</p></div>
 </section><aside>
 
 </aside></div><div class="panel mapping-bottom-nav" style="margin-top:16px">
@@ -386,8 +397,8 @@ convertKmzBtn.onclick=async()=>{
     zip.file('wpmz/template.kml',xml.serializeToString(template));
     zip.file('wpmz/waylines.wpml',xml.serializeToString(wp));
     const blob=await zip.generateAsync({type:'blob',compression:'DEFLATE'});
-    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=safeName()+'_missao_WB_Aero_Pro_EXPERIMENTAL.kmz';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500);
-    kmzStatus.textContent=`KMZ experimental gerado com ${all.length} pontos. Não use em voo real: valide a importação e os comandos de câmera no DJI Fly primeiro.`;
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=safeName()+'_WB_Aero_Pro.kmz';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500);
+    kmzStatus.textContent=`Download concluído: ${safeName()}_WB_Aero_Pro.kmz (${all.length} pontos). Arquivo experimental: confirme a importação e os comandos de câmera no DJI Fly, em solo, antes de qualquer voo.`;
   }catch(err){kmzStatus.textContent='Não foi possível converter: '+err.message;alert(kmzStatus.textContent);}
 };
 </script></body></html>
