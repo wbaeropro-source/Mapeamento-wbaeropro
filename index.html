@@ -250,26 +250,26 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:#25a9d0;box-sh
 </div><section class="procedure-page hidden-page" id="procedurePage"><div class="page-heading"><button class="secondary back-button" id="procedureHome">← INÍCIO</button><button class="secondary back-button" id="procedureMapping" type="button" style="display:none" aria-hidden="true" tabindex="-1">MAPEAMENTO</button><div><h1>PROCESSAMENTO DE IMAGENS</h1><p>Confira o levantamento, organize as fotos e gere o PDF de entrega.</p></div></div>
 <div class="panel" id="surveyImportPanel" style="margin-top:12px">
   <h2>Importar levantamento KML</h2>
-  <p class="small">Selecione somente um arquivo KML. O WB Aero Pro extrai os dados disponíveis, atualiza o mapa, calcula as medidas e preenche o relatório.</p>
+  <p class="small">Selecione um arquivo KML ou KMZ. O WB Aero Pro procura os arquivos KML internos, lê os waypoints e preenche automaticamente todos os dados realmente registrados.</p>
   <div class="actions">
     <button class="filebtn" id="importSurveyBtn" type="button">IMPORTAR KML</button>
-    <input id="processingSurveyFile" class="hidden" type="file" accept=".kml,application/vnd.google-earth.kml+xml"/>
+    <input id="processingSurveyFile" class="hidden" type="file" accept=".kml,.kmz,application/vnd.google-earth.kml+xml,application/vnd.google-earth.kmz"/>
 
   </div>
   <div class="stats" style="grid-template-columns:repeat(2,minmax(0,1fr));margin-top:12px">
-    <div class="stat"><b id="surveyVertexCount">—</b><span>Vértices encontrados</span></div>
+    <div class="stat"><b id="surveyVertexCount">—</b><span>Waypoints / vértices encontrados</span></div>
     <div class="stat"><b id="surveyAreaValue">—</b><span>Área calculada</span></div>
     <div class="stat"><b id="surveyPerimeterValue">—</b><span>Perímetro calculado</span></div>
-    <div class="stat"><b id="surveyCenterValue">—</b><span>Centro aproximado</span></div><div class="stat"><b id="surveyLocationPoints">—</b><span>Pontos de localização</span></div>
+    <div class="stat"><b id="surveyCenterValue">—</b><span>Centro aproximado</span></div><div class="stat"><b id="surveyLocationPoints">—</b><span>Pontos de localização</span></div><div class="stat"><b id="surveyRouteCoordinates">—</b><span>Coordenadas da rota</span></div><div class="stat"><b id="surveyRouteDistance">—</b><span>Distância da rota</span></div>
   </div>
   <p class="small" id="processingSurveyStatus" role="status" aria-live="polite" style="margin-top:10px">Nenhum arquivo importado.</p>
 </div>
-<div class="panel" style="margin-top:12px"><h2>Fotografias aéreas</h2><p class="small">Selecione as fotos do levantamento para conferir quantidade e GPS.</p><label class="filebtn">Selecionar fotografias <input accept="image/jpeg,image/tiff,.jpg,.jpeg,.tif,.tiff" class="hidden" id="photos" multiple="" type="file"/></label><div class="stats" style="grid-template-columns:repeat(2,minmax(0,1fr))"><div class="stat"><b id="photoCount">0</b><span>Fotos registradas / importadas</span></div><div class="stat"><b id="gpsCount">0</b><span>Com GPS EXIF</span></div></div><div class="small" id="photoStatus" style="margin:8px 0">Nenhuma fotografia selecionada.</div><div class="photo-list" id="photoList"></div><div class="actions"><button class="secondary" id="photoReport">Baixar relatório CSV</button></div></div><div class="panel" style="margin-top:12px"><h2>Entrega ao cliente</h2><p class="small">Preencha os dados do cliente e gere o relatório em PDF.</p><div class="actions"><button id="openDelivery">ABRIR ENTREGA AO CLIENTE</button></div></div><section class="client-page delivery-section" id="clientPage">
+<div class="panel" style="margin-top:12px"><h2>Fotografias aéreas</h2><p class="small">Selecione as fotos do levantamento para conferir quantidade e GPS.</p><label class="filebtn">Selecionar fotografias <input accept="image/jpeg,image/tiff,.jpg,.jpeg,.tif,.tiff" class="hidden" id="photos" multiple="" type="file"/></label><div class="stats" style="grid-template-columns:repeat(2,minmax(0,1fr))"><div class="stat"><b id="photoCount">0</b><span>Fotos registradas / importadas</span></div><div class="stat"><b id="gpsCount">0</b><span>Com GPS EXIF</span></div></div><div class="small" id="photoStatus" style="margin:8px 0">Nenhuma fotografia selecionada.</div><div class="photo-list" id="photoList"></div><div class="actions"><button class="secondary" id="photoReport">Baixar relatório CSV</button></div></div><section class="client-page delivery-section" id="clientPage">
 <div class="panel"><h2>Entrega profissional ao cliente</h2><p class="small">Preencha os dados do serviço e anexe os resultados que deseja incluir no PDF.</p><div class="notice">Anexe os resultados já processados. O WB Aero Pro organiza os arquivos e gera o relatório; não cria ortomosaicos nem modelos 3D.</div></div>
 <div class="client-grid">
-<div class="panel"><h2>Identificação do cliente</h2><label>Nome do cliente</label><input id="clientName" placeholder="Nome do proprietário / cliente"/><label>Nome da propriedade</label><input id="propertyName" placeholder="Fazenda, sítio, imóvel..."/><label>Localização</label><input id="propertyLocation" placeholder="Cidade / estado ou endereço"><label>Responsável pelo serviço</label><input id="serviceAuthor" placeholder="Nome / WB Aero Pro"/><label>Data do levantamento</label><input id="serviceDate" type="date"/></input></div>
+<div class="panel"><h2>Identificação do cliente</h2><label>Nome do cliente</label><input id="clientName" placeholder="Nome do proprietário / cliente"/><label>Nome da propriedade</label><input id="propertyName" placeholder="Fazenda, sítio, imóvel..."/><label>Localização</label><input id="propertyLocation" placeholder="Cidade / estado ou endereço"><label>Responsável pelo serviço</label><input id="serviceAuthor" value="Wesley / WB Aero Pro" readonly aria-readonly="true"/><label>Data do levantamento</label><input id="serviceDate" type="date"/></input></div>
 <div class="panel"><h2>Resumo do serviço</h2><label>Tipo de produto</label><select id="deliverableType"><option>Mapeamento aéreo 2D e modelo 3D</option><option>Ortomosaico 2D</option><option>Modelo 3D</option><option>Inspeção visual</option></select><label>Descrição do serviço</label><input id="serviceDescription" placeholder="Ex.: mapeamento de terreno e edificações"/><label>Observações técnicas</label><input id="clientNotes" placeholder="Informações relevantes para o cliente"/><label>Área calculada no mapeamento</label><input id="clientArea" placeholder="Será preenchida pelo projeto atual" readonly=""/></div>
-<div class="panel full"><h2>Parâmetros técnicos encontrados no KML</h2><p class="small">Somente informações registradas no arquivo Litchi são exibidas e preenchidas automaticamente.</p><div class="client-grid" style="grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px"><div><label for="techAltitude">Altitude AGL (m)</label><input id="techAltitude" type="number" min="0" step="0.1" placeholder="Preenchido pelo KML" readonly></div><div><label for="techGimbal">Inclinação do gimbal (°)</label><input id="techGimbal" type="number" min="-90" max="30" step="0.1" placeholder="Preenchido pelo KML" readonly></div></div></div>
+<div class="panel full"><h2>Parâmetros técnicos encontrados no KML</h2><p class="small">Somente informações registradas no arquivo Litchi são exibidas e preenchidas automaticamente.</p><div class="client-grid" style="grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px"><div><label for="techAltitude">Altitude AGL (m)</label><input id="techAltitude" type="text" placeholder="Não consta" readonly></div><div><label for="techAtl">Altitude ATL (m)</label><input id="techAtl" type="text" placeholder="Não consta" readonly></div><div><label for="techElevation">Elevação do terreno (m)</label><input id="techElevation" type="text" placeholder="Não consta" readonly></div><div><label for="techHeading">Direção / heading (°)</label><input id="techHeading" type="text" placeholder="Não consta" readonly></div><div><label for="techGimbal">Inclinação do gimbal (°)</label><input id="techGimbal" type="text" placeholder="Não consta" readonly></div></div></div>
 <div class="panel"><h2>Resultado 2D — ortomosaico</h2><p class="small">Anexe a imagem final do ortomosaico ou mapa 2D.</p><label class="filebtn">Selecionar imagem 2D <input accept="image/png,image/jpeg" class="hidden" id="orthoFile" type="file"/></label><div class="preview-frame small" id="orthoPreview">Nenhum resultado 2D anexado.</div></div>
 <div class="panel"><h2>Resultado 3D — modelo</h2><p class="small">Importe um modelo GLB ou glTF. Para melhor compatibilidade, prefira GLB. Arquivos MP4 devem ser enviados na seção de vídeo.</p><label class="filebtn">Selecionar modelo 3D (GLB/glTF) <input accept=".glb,.gltf,model/gltf-binary,model/gltf+json" class="hidden" id="model3dFile" type="file"/></label><div class="preview-frame small" id="model3dPreview">Nenhum modelo 3D anexado.</div><div class="small" id="model3dName"></div></div>
 <div class="panel full"><h2>Vídeo do levantamento</h2><p class="small">Importe um vídeo MP4 para assistir nesta página. Para incluir no PDF um link que o cliente consiga abrir, informe também um endereço público do vídeo (por exemplo, Google Drive com acesso liberado ou YouTube).</p><label class="filebtn">Selecionar vídeo (MP4) <input accept="video/mp4,video/webm,video/quicktime,.mp4,.webm,.mov" class="hidden" id="surveyVideoFile" type="file"/></label><div class="preview-frame small" id="surveyVideoPreview">Nenhum vídeo selecionado.</div><div class="small" id="surveyVideoName"></div><label for="surveyVideoUrl">Link público do vídeo para o PDF</label><input id="surveyVideoUrl" type="url" placeholder="https://..."/><p class="small">O link precisa estar acessível ao cliente. O arquivo selecionado localmente não fica automaticamente disponível na internet.</p></div>
@@ -280,7 +280,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:#25a9d0;box-sh
 <div class="footer">WB Aero Pro · Importação, processamento e entrega de levantamentos aéreos · Os dados permanecem neste dispositivo até você exportar o projeto.</div></main>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script><script src="https://cdn.jsdelivr.net/npm/exifr@7.1.3/dist/full.umd.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script><script src="https://unpkg.com/@google/model-viewer/dist/model-viewer.min.js" type="module"></script>
 <script>
-const map=L.map('map',{zoomControl:true,preferCanvas:true,zoomSnap:0.1,zoomDelta:0.5,wheelPxPerZoomLevel:80,maxZoom:22,zoomAnimation:true}).setView([-10.7,-37.4],13);const street=L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:20,attribution:'© OpenStreetMap'});const sat=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxNativeZoom:18,maxZoom:22,keepBuffer:8,updateWhenIdle:true,updateWhenZooming:false,attribution:'Tiles © Esri'}).addTo(map);let satellite=true;L.control.scale({metric:true,imperial:false}).addTo(map);let points=[],markers=[],poly=null,photoRows=[],gridPlan=null,gridLayers=[],captureLayers=[];let importedKmlMeta={locationPoints:null,waypointCount:null,altitudeAGL:null,gimbalAngle:null,routeDistanceM:0};
+const map=L.map('map',{zoomControl:true,preferCanvas:true,zoomSnap:0.1,zoomDelta:0.5,wheelPxPerZoomLevel:80,maxZoom:22,zoomAnimation:true}).setView([-10.7,-37.4],13);const street=L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:20,attribution:'© OpenStreetMap'});const sat=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxNativeZoom:18,maxZoom:22,keepBuffer:8,updateWhenIdle:true,updateWhenZooming:false,attribution:'Tiles © Esri'}).addTo(map);let satellite=true;L.control.scale({metric:true,imperial:false}).addTo(map);let points=[],markers=[],poly=null,photoRows=[],gridPlan=null,gridLayers=[],captureLayers=[];let importedGeometryKind=null;let importedKmlMeta={locationPoints:null,waypointCount:null,altitudeAGL:null,altitudeATL:null,terrainElevation:null,heading:null,gimbalAngle:null,routeDistanceM:0};
 const fmt=(n,d=2)=>Number(n).toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d});
 function dist(a,b){const R=6371008.8,rad=x=>x*Math.PI/180,dLat=rad(b.lat-a.lat),dLon=rad(b.lng-a.lng),x=Math.sin(dLat/2)**2+Math.cos(rad(a.lat))*Math.cos(rad(b.lat))*Math.sin(dLon/2)**2;return 2*R*Math.asin(Math.sqrt(x))}
 function polygonArea(p){if(p.length<3)return 0;const R=6378137,rad=Math.PI/180;let s=0;for(let i=0;i<p.length;i++){let a=p[i],b=p[(i+1)%p.length];s+=(b.lng-a.lng)*rad*(2+Math.sin(a.lat*rad)+Math.sin(b.lat*rad));}return Math.abs(s*R*R/2)}
@@ -363,9 +363,9 @@ function generateGrid(showMessage=true){
   return true;
 }
 
-function update(){markers.forEach(m=>map.removeLayer(m));markers=[];points.forEach((p,i)=>{const marker=L.marker([p.lat,p.lng],{draggable:true,autoPan:true}).addTo(map).bindPopup(`Ponto ${i+1}<br>${p.lat.toFixed(7)}, ${p.lng.toFixed(7)}<br>Arraste para ajustar a posição`);marker.on('dragend',()=>{const ll=marker.getLatLng();points[i]={lat:ll.lat,lng:ll.lng};update();});markers.push(marker);});if(poly)map.removeLayer(poly);poly=points.length>=3?L.polygon(points.map(p=>[p.lat,p.lng]),{color:'#00d4ff',weight:4,opacity:1,fillColor:'#11a0b3',fillOpacity:.10,dashArray:'8 4'}).addTo(map):null;if(poly)poly.bringToFront();let a=polygonArea(points),per=points.reduce((s,p,i)=>s+(i?dist(points[i-1],p):0),0)+(points.length>2?dist(points.at(-1),points[0]):0);document.getElementById('areaM2').textContent=fmt(a,2)+' m²';document.getElementById('areaHa').textContent=fmt(a/10000,4)+' ha';document.getElementById('perimeter').textContent=fmt(per,2)+' m';document.getElementById('count').textContent=points.length;const sideBox=document.getElementById('sideMeasurements');if(points.length<2){sideBox.textContent='Marque pelo menos dois pontos para calcular as distâncias em metros.';}else{const sides=points.map((p,i)=>({n:i+1,d:dist(p,points[(i+1)%points.length])}));sideBox.innerHTML=sides.map((s,i)=>`<div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid #e4edf3"><span>Lado ${s.n}${points.length===2?' (entre pontos)':''}</span><strong>${fmt(s.d,2)} m</strong></div>`).join('');}if(gridPlan){if(points.length>=3)generateGrid(false);else{clearGridLayers();gridPlan=null;document.getElementById('gridLines').textContent='—';document.getElementById('gridPhotos').textContent='—';document.getElementById('gridTime').textContent='—';document.getElementById('openProcessing').disabled=true;document.getElementById('finishStatus').textContent='Marque pelo menos três pontos e gere novamente a grade.';}}}
+function update(){markers.forEach(m=>map.removeLayer(m));markers=[];points.forEach((p,i)=>{const marker=L.marker([p.lat,p.lng],{draggable:true,autoPan:true}).addTo(map).bindPopup(`Ponto ${i+1}<br>${p.lat.toFixed(7)}, ${p.lng.toFixed(7)}<br>Arraste para ajustar a posição`);marker.on('dragend',()=>{const ll=marker.getLatLng();points[i]={lat:ll.lat,lng:ll.lng};update();});markers.push(marker);});if(poly)map.removeLayer(poly);const isImportedRoute=importedGeometryKind==='rota'||importedGeometryKind==='waypoints';poly=points.length>=(isImportedRoute?2:3)?(isImportedRoute?L.polyline(points.map(p=>[p.lat,p.lng]),{color:'#00a6d6',weight:4,opacity:.95}):L.polygon(points.map(p=>[p.lat,p.lng]),{color:'#00d4ff',weight:4,opacity:1,fillColor:'#11a0b3',fillOpacity:.10,dashArray:'8 4'})).addTo(map):null;if(poly)poly.bringToFront();const isBoundary=!isImportedRoute&&points.length>=3;let a=isBoundary?polygonArea(points):0,per=isBoundary?(points.reduce((s,p,i)=>s+(i?dist(points[i-1],p):0),0)+dist(points.at(-1),points[0])):0;document.getElementById('areaM2').textContent=isBoundary?fmt(a,2)+' m²':'Não consta';document.getElementById('areaHa').textContent=isBoundary?fmt(a/10000,4)+' ha':'Não consta';document.getElementById('perimeter').textContent=isBoundary?fmt(per,2)+' m':'Não consta';document.getElementById('count').textContent=points.length;const sideBox=document.getElementById('sideMeasurements');if(isImportedRoute){sideBox.textContent='O KML contém uma rota de voo, não um limite fechado de terreno. A distância da rota é exibida no relatório de importação; área e perímetro do terreno não podem ser calculados a partir desta rota.';}else if(points.length<2){sideBox.textContent='Marque pelo menos dois pontos para calcular as distâncias em metros.';}else{const sides=points.map((p,i)=>({n:i+1,d:dist(p,points[(i+1)%points.length])}));sideBox.innerHTML=sides.map((s,i)=>`<div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid #e4edf3"><span>Lado ${s.n}${points.length===2?' (entre pontos)':''}</span><strong>${fmt(s.d,2)} m</strong></div>`).join('');}if(gridPlan){if(points.length>=3&&!isImportedRoute)generateGrid(false);else{clearGridLayers();gridPlan=null;document.getElementById('gridLines').textContent='—';document.getElementById('gridPhotos').textContent='—';document.getElementById('gridTime').textContent='—';document.getElementById('openProcessing').disabled=true;document.getElementById('finishStatus').textContent='O arquivo importado é uma rota de voo, não um polígono para gerar grade de terreno.';}}}
 map.on('click',e=>{if(window.addMode){points.push({lat:e.latlng.lat,lng:e.latlng.lng});update();}});
-document.getElementById('addPoint').onclick=()=>{window.addMode=!window.addMode;document.getElementById('addPoint').textContent=window.addMode?'Toque no mapa para marcar':'＋ Marcar ponto';};document.getElementById('undo').onclick=()=>{if(points.length){points.pop();update();}};document.getElementById('clear').onclick=()=>{if(confirm('Apagar todos os pontos deste levantamento?')){points=[];window.addMode=false;document.getElementById('addPoint').textContent='＋ Marcar ponto';update()}};document.getElementById('sat').onclick=()=>{const center=map.getCenter(),zoom=map.getZoom();if(satellite){map.removeLayer(sat);street.addTo(map);document.getElementById('sat').textContent='Mapa de ruas'}else{map.removeLayer(street);sat.addTo(map);document.getElementById('sat').textContent='Imagem de satélite'}satellite=!satellite;map.setView(center,zoom,{animate:false});map.invalidateSize();};let gpsWatchId=null,gpsMarker=null,gpsAccuracy=null,lastGpsFix=null;const gpsButton=document.getElementById('gps'),gpsStatus=document.getElementById('gpsStatus');
+document.getElementById('addPoint').onclick=()=>{if(!window.addMode)importedGeometryKind=null;window.addMode=!window.addMode;document.getElementById('addPoint').textContent=window.addMode?'Toque no mapa para marcar':'＋ Marcar ponto';};document.getElementById('undo').onclick=()=>{if(points.length){points.pop();update();}};document.getElementById('clear').onclick=()=>{if(confirm('Apagar todos os pontos deste levantamento?')){points=[];importedGeometryKind=null;window.addMode=false;document.getElementById('addPoint').textContent='＋ Marcar ponto';update()}};document.getElementById('sat').onclick=()=>{const center=map.getCenter(),zoom=map.getZoom();if(satellite){map.removeLayer(sat);street.addTo(map);document.getElementById('sat').textContent='Mapa de ruas'}else{map.removeLayer(street);sat.addTo(map);document.getElementById('sat').textContent='Imagem de satélite'}satellite=!satellite;map.setView(center,zoom,{animate:false});map.invalidateSize();};let gpsWatchId=null,gpsMarker=null,gpsAccuracy=null,lastGpsFix=null;const gpsButton=document.getElementById('gps'),gpsStatus=document.getElementById('gpsStatus');
 function gpsError(e){let desktop=!/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent);let msg={1:desktop?'Permissão negada. No Windows: Configurações > Privacidade e segurança > Localização; ative Serviços de localização e permita o acesso para aplicativos de desktop. Depois, nas permissões do site no navegador, permita Localização.':'Permissão negada. Ative a Localização precisa e permita o acesso ao Chrome nas configurações do Motorola.',2:'O dispositivo/navegador não conseguiu determinar a posição. No notebook, isso pode ocorrer por falta de receptor GPS ou sinal Wi-Fi de localização. No celular, verifique se o GPS está ligado. Continuarei tentando...',3:'A busca demorou. Verifique sinal, permissões e conexão; mantendo a última posição e tentando novamente...'}[e.code]||('Falha ao obter localização: '+(e.message||'erro desconhecido'));if(e.code===1){if(gpsWatchId!==null){navigator.geolocation.clearWatch(gpsWatchId);gpsWatchId=null;}gpsButton.textContent='◎ MINHA LOCALIZAÇÃO';gpsButton.classList.remove('danger');}else if(gpsWatchId!==null){gpsButton.textContent='■ GPS AO VIVO · TENTANDO';gpsButton.classList.add('danger');}gpsStatus.textContent=(lastGpsFix?'Última posição válida: '+lastGpsFix.lat.toFixed(7)+', '+lastGpsFix.lng.toFixed(7)+' (±'+Math.round(lastGpsFix.accuracy)+' m). ':'')+msg;gpsStatus.classList.remove('ok');}
 function stopLiveGps(showMessage=true){if(gpsWatchId!==null){navigator.geolocation.clearWatch(gpsWatchId);gpsWatchId=null;}gpsButton.textContent='◎ MINHA LOCALIZAÇÃO';gpsButton.classList.remove('danger');if(showMessage)gpsStatus.textContent='GPS ao vivo pausado.';}
 function applyGpsPosition(pos){const c=pos.coords,p=[c.latitude,c.longitude],acc=Math.max(0,c.accuracy||0);lastGpsFix={lat:c.latitude,lng:c.longitude,accuracy:acc,timestamp:pos.timestamp};if(!gpsMarker){gpsMarker=L.circleMarker(p,{radius:9,color:'#ffffff',weight:3,fillColor:'#e32636',fillOpacity:1}).addTo(map).bindPopup('Você está aqui');gpsAccuracy=L.circle(p,{radius:acc,color:'#1677d2',weight:2,fillColor:'#1677d2',fillOpacity:.12}).addTo(map);}else{gpsMarker.setLatLng(p);gpsAccuracy.setLatLng(p).setRadius(acc);}if(!window.wbGpsCentered){const z=Math.min(Math.max(map.getZoom(),17),18);map.setView(p,z,{animate:false});window.wbGpsCentered=true;map.invalidateSize();}const quality=acc<=10?'boa':acc<=30?'moderada':acc<=100?'baixa':'muito baixa';const device=/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent)?'celular':'computador';gpsStatus.textContent=`LOCALIZAÇÃO AO VIVO · ${device} · ${c.latitude.toFixed(7)}, ${c.longitude.toFixed(7)} · precisão informada pelo dispositivo ±${Math.round(acc)} m (${quality}) · atualização ${new Date(pos.timestamp).toLocaleTimeString('pt-BR')}`+(acc>50?' · Atenção: posição pouco precisa; não use para delimitação técnica.':'');gpsStatus.classList.add('ok');gpsButton.textContent='■ PARAR GPS AO VIVO';gpsButton.classList.add('danger');}
@@ -408,7 +408,7 @@ function applyFlightPreset(){
   if(summary) summary.textContent='Perfil inicial para mapeamento: 60 m, 3 m/s, 85% frontal e 75% lateral. Confirme a altura em relação ao relevo, árvores, fios e limites legais antes de voar.';
 }
 applyFlightPreset();
-document.getElementById('pdfReport').onclick=()=>{if(!window.jspdf?.jsPDF){alert('Biblioteca de PDF não carregou. Verifique a internet e tente novamente.');return;}if(points.length<3){alert('Marque pelo menos três pontos para gerar o relatório de área.');return;}const {jsPDF}=window.jspdf,doc=new jsPDF({unit:'mm',format:'a4'}),name=document.getElementById('projectName').value||'Levantamento',type='Levantamento de área',notes=document.getElementById('notes').value||'Não informado',area=polygonArea(points)/10000,per=points.reduce((s,p,i)=>s+(i?dist(points[i-1],p):0),0)+dist(points[points.length-1],points[0]);let y=18;doc.setFillColor(16,43,70);doc.rect(0,0,210,31,'F');doc.setTextColor(255,255,255);doc.setFontSize(18);doc.setFont('helvetica','bold');doc.text('WB AERO PRO',14,14);doc.setFontSize(9);doc.setFont('helvetica','normal');doc.text('RELATÓRIO DE MEDIÇÃO GEOESPACIAL',14,22);const logo=document.getElementById('brandLogo');if(logo&&logo.complete&&logo.naturalWidth){try{doc.addImage(logo,'PNG',177,4,22,22);}catch(e){}}y=42;doc.setTextColor(23,38,53);doc.setFontSize(14);doc.setFont('helvetica','bold');doc.text('Identificação do levantamento',14,y);y+=9;doc.setFontSize(10);doc.setFont('helvetica','normal');[['Projeto',name],['Tipo',type],['Data',new Date().toLocaleString('pt-BR')],['Observações',notes]].forEach(([k,v])=>{doc.setFont('helvetica','bold');doc.text(k+':',14,y);doc.setFont('helvetica','normal');const lines=doc.splitTextToSize(String(v),150);doc.text(lines,48,y);y+=Math.max(6,lines.length*5);});y+=4;doc.setFont('helvetica','bold');doc.setFontSize(13);doc.text('Resultados estimados',14,y);y+=8;doc.setFontSize(11);doc.setFont('helvetica','normal');doc.text('Área: '+fmt(area,4)+' ha  ('+fmt(area*10000,2)+' m²)',14,y);y+=7;doc.text('Perímetro: '+fmt(per,2)+' m',14,y);y+=7;doc.text('Vértices registrados: '+points.length,14,y);y+=12;doc.setFont('helvetica','bold');doc.setFontSize(12);doc.text('Esquema do contorno (ilustrativo)',14,y);y+=5;const xs=points.map(p=>p.lng),ys=points.map(p=>p.lat),minX=Math.min(...xs),maxX=Math.max(...xs),minY=Math.min(...ys),maxY=Math.max(...ys),w=150,h=70,scale=Math.min(w/Math.max(maxX-minX,1e-9),h/Math.max(maxY-minY,1e-9)),coords=points.map(p=>[25+(p.lng-minX)*scale,y+ h-(p.lat-minY)*scale]);doc.setDrawColor(23,105,170);doc.setFillColor(225,240,249);for(let i=0;i<coords.length;i++){let a=coords[i],b=coords[(i+1)%coords.length];doc.line(a[0],a[1],b[0],b[1]);doc.circle(a[0],a[1],1.2,'F');}y+=h+12;if(y>250){doc.addPage();y=20;}doc.setFont('helvetica','bold');doc.setFontSize(12);doc.text('Tabela de coordenadas',14,y);y+=8;doc.setFontSize(8);doc.text('Ponto',14,y);doc.text('Latitude',42,y);doc.text('Longitude',90,y);doc.text('Segmento (m)',145,y);y+=5;doc.setFont('helvetica','normal');points.forEach((p,i)=>{if(y>280){doc.addPage();y=18;}const seg=dist(p,points[(i+1)%points.length]);doc.text(String(i+1),14,y);doc.text(p.lat.toFixed(7),42,y);doc.text(p.lng.toFixed(7),90,y);doc.text(fmt(seg,2),145,y);y+=5;});if(y>260){doc.addPage();y=20;}y+=8;doc.setFontSize(8);doc.setTextColor(90,100,110);doc.text(doc.splitTextToSize('Nota técnica: medidas estimadas a partir dos pontos GPS ou vértices selecionados no mapa. A precisão depende do dispositivo, da qualidade do sinal, da escala e da correta identificação dos limites. Este relatório não substitui levantamento topográfico, georreferenciamento certificado ou validação profissional quando exigidos.',180),14,y);doc.save(safeName()+'_relatorio_medicao.pdf');};
+document.getElementById('pdfReport').onclick=()=>{if(importedGeometryKind==='rota'||importedGeometryKind==='waypoints'){alert('Este KML contém uma rota de voo, não um polígono de terreno. Use o relatório de processamento para ver os waypoints e a distância da rota.');return;}if(!window.jspdf?.jsPDF){alert('Biblioteca de PDF não carregou. Verifique a internet e tente novamente.');return;}if(points.length<3){alert('Marque pelo menos três pontos para gerar o relatório de área.');return;}const {jsPDF}=window.jspdf,doc=new jsPDF({unit:'mm',format:'a4'}),name=document.getElementById('projectName').value||'Levantamento',type='Levantamento de área',notes=document.getElementById('notes').value||'Não informado',area=polygonArea(points)/10000,per=points.reduce((s,p,i)=>s+(i?dist(points[i-1],p):0),0)+dist(points[points.length-1],points[0]);let y=18;doc.setFillColor(16,43,70);doc.rect(0,0,210,31,'F');doc.setTextColor(255,255,255);doc.setFontSize(18);doc.setFont('helvetica','bold');doc.text('WB AERO PRO',14,14);doc.setFontSize(9);doc.setFont('helvetica','normal');doc.text('RELATÓRIO DE MEDIÇÃO GEOESPACIAL',14,22);const logo=document.getElementById('brandLogo');if(logo&&logo.complete&&logo.naturalWidth){try{doc.addImage(logo,'PNG',177,4,22,22);}catch(e){}}y=42;doc.setTextColor(23,38,53);doc.setFontSize(14);doc.setFont('helvetica','bold');doc.text('Identificação do levantamento',14,y);y+=9;doc.setFontSize(10);doc.setFont('helvetica','normal');[['Projeto',name],['Tipo',type],['Data',new Date().toLocaleString('pt-BR')],['Observações',notes]].forEach(([k,v])=>{doc.setFont('helvetica','bold');doc.text(k+':',14,y);doc.setFont('helvetica','normal');const lines=doc.splitTextToSize(String(v),150);doc.text(lines,48,y);y+=Math.max(6,lines.length*5);});y+=4;doc.setFont('helvetica','bold');doc.setFontSize(13);doc.text('Resultados estimados',14,y);y+=8;doc.setFontSize(11);doc.setFont('helvetica','normal');doc.text('Área: '+fmt(area,4)+' ha  ('+fmt(area*10000,2)+' m²)',14,y);y+=7;doc.text('Perímetro: '+fmt(per,2)+' m',14,y);y+=7;doc.text('Vértices registrados: '+points.length,14,y);y+=12;doc.setFont('helvetica','bold');doc.setFontSize(12);doc.text('Esquema do contorno (ilustrativo)',14,y);y+=5;const xs=points.map(p=>p.lng),ys=points.map(p=>p.lat),minX=Math.min(...xs),maxX=Math.max(...xs),minY=Math.min(...ys),maxY=Math.max(...ys),w=150,h=70,scale=Math.min(w/Math.max(maxX-minX,1e-9),h/Math.max(maxY-minY,1e-9)),coords=points.map(p=>[25+(p.lng-minX)*scale,y+ h-(p.lat-minY)*scale]);doc.setDrawColor(23,105,170);doc.setFillColor(225,240,249);for(let i=0;i<coords.length;i++){let a=coords[i],b=coords[(i+1)%coords.length];doc.line(a[0],a[1],b[0],b[1]);doc.circle(a[0],a[1],1.2,'F');}y+=h+12;if(y>250){doc.addPage();y=20;}doc.setFont('helvetica','bold');doc.setFontSize(12);doc.text('Tabela de coordenadas',14,y);y+=8;doc.setFontSize(8);doc.text('Ponto',14,y);doc.text('Latitude',42,y);doc.text('Longitude',90,y);doc.text('Segmento (m)',145,y);y+=5;doc.setFont('helvetica','normal');points.forEach((p,i)=>{if(y>280){doc.addPage();y=18;}const seg=dist(p,points[(i+1)%points.length]);doc.text(String(i+1),14,y);doc.text(p.lat.toFixed(7),42,y);doc.text(p.lng.toFixed(7),90,y);doc.text(fmt(seg,2),145,y);y+=5;});if(y>260){doc.addPage();y=20;}y+=8;doc.setFontSize(8);doc.setTextColor(90,100,110);doc.text(doc.splitTextToSize('Nota técnica: medidas estimadas a partir dos pontos GPS ou vértices selecionados no mapa. A precisão depende do dispositivo, da qualidade do sinal, da escala e da correta identificação dos limites. Este relatório não substitui levantamento topográfico, georreferenciamento certificado ou validação profissional quando exigidos.',180),14,y);doc.save(safeName()+'_relatorio_medicao.pdf');};
 
 // Navegação entre início, mapeamento e procedimento.
 const homePage=document.getElementById('homePage');
@@ -426,10 +426,9 @@ document.getElementById('openProcedure').onclick=()=>showPage('procedure');
 document.getElementById('mappingHome').onclick=()=>showPage('home');
 document.getElementById('procedureHome').onclick=()=>showPage('home');
 document.getElementById('procedureMapping').onclick=()=>showPage('map');
-document.getElementById('openDelivery').onclick=()=>{document.getElementById('clientPage').classList.add('active');document.getElementById('clientPage').scrollIntoView({behavior:'smooth',block:'start'});};
 document.getElementById('finishMapping').onclick=()=>{
   if(!generateGrid(true))return;
-  const finalArea=polygonArea(points);document.getElementById('clientArea').value=fmt(finalArea,2)+' m² | '+fmt(finalArea/10000,4)+' ha (estimada)';
+  if(importedGeometryKind==='rota'||importedGeometryKind==='waypoints'){document.getElementById('clientArea').value='Não consta no KML: arquivo contém rota, não limite de terreno';}else{const finalArea=polygonArea(points);document.getElementById('clientArea').value=fmt(finalArea,2)+' m² | '+fmt(finalArea/10000,4)+' ha (estimada)';}
 };
 document.getElementById('openProcessing').onclick=()=>{
   document.getElementById('clientPage').classList.add('active');
@@ -451,8 +450,8 @@ document.getElementById('clearClientFiles').onclick=()=>{
   ['orthoPreview','model3dPreview','coverPreview','surveyVideoPreview'].forEach(id=>{const el=document.getElementById(id);if(el)el.textContent='Nenhum arquivo selecionado.'});
   ['model3dName','surveyVideoName'].forEach(id=>{const el=document.getElementById(id);if(el)el.textContent=''});
   // Limpa todos os campos preenchidos na página de entrega e parâmetros técnicos.
-  ['clientName','propertyName','propertyLocation','serviceAuthor','serviceDate','serviceDescription','clientNotes','clientArea','surveyVideoUrl','techAltitude','techGimbal'].forEach(id=>{const el=document.getElementById(id);if(el)el.value=''});
-  ['deliverableType'].forEach(id=>{const el=document.getElementById(id);if(el)el.selectedIndex=0});
+  ['clientName','propertyName','propertyLocation','serviceDate','serviceDescription','clientNotes','clientArea','surveyVideoUrl','techAltitude','techAtl','techElevation','techHeading','techGimbal'].forEach(id=>{const el=document.getElementById(id);if(el)el.value=''});
+  const fixedAuthor=document.getElementById('serviceAuthor');if(fixedAuthor)fixedAuthor.value='Wesley / WB Aero Pro';['deliverableType'].forEach(id=>{const el=document.getElementById(id);if(el)el.selectedIndex=0});
   // Limpa fotos, contadores e relatório CSV.
   photoRows=[];
   ['photoCount','gpsCount'].forEach(id=>{const el=document.getElementById(id);if(el)el.textContent='0'});
@@ -460,22 +459,22 @@ document.getElementById('clearClientFiles').onclick=()=>{
   document.getElementById('photoStatus').textContent='Nenhuma fotografia selecionada.';
   document.getElementById('photoList').innerHTML='';
   // Limpa KML, geometria, pontos e grade do levantamento atual.
-  points=[];gridPlan=null;window.wbAeroImportedSurvey=null;
+  points=[];gridPlan=null;importedGeometryKind=null;importedKmlMeta={locationPoints:null,waypointCount:null,altitudeAGL:null,altitudeATL:null,terrainElevation:null,heading:null,gimbalAngle:null,routeDistanceM:0};window.wbAeroImportedSurvey=null;
   if(typeof clearGridLayers==='function')clearGridLayers();
   if(typeof update==='function')update();
-  ['surveyVertexCount','surveyAreaValue','surveyPerimeterValue','surveyCenterValue'].forEach(id=>{const el=document.getElementById(id);if(el)el.textContent='—'});
+  ['surveyVertexCount','surveyAreaValue','surveyPerimeterValue','surveyCenterValue','surveyRouteDistance','surveyRouteCoordinates'].forEach(id=>{const el=document.getElementById(id);if(el)el.textContent='—'});
   const importStatus=document.getElementById('processingSurveyStatus');if(importStatus)importStatus.textContent='Nenhum arquivo importado.';
   const gridIds=['gridLines','gridPhotos','gridTime'];gridIds.forEach(id=>{const el=document.getElementById(id);if(el)el.textContent='—'});
   const name=document.getElementById('projectName');if(name)name.value='';
   const notes=document.getElementById('notes');if(notes)notes.value='';
   document.getElementById('clientPdfStatus').textContent='Todos os dados e anexos deste trabalho foram apagados.';
 };
-document.getElementById('makeClientPdf').onclick=async()=>{if(!window.jspdf?.jsPDF){alert('A biblioteca de PDF não carregou. Verifique a internet.');return}const status=document.getElementById('clientPdfStatus');status.textContent='Preparando relatório...';try{const {jsPDF}=window.jspdf,doc=new jsPDF({unit:'mm',format:'a4'}),client=document.getElementById('clientName').value||'Não informado',property=document.getElementById('propertyName').value||document.getElementById('projectName').value||'Levantamento',location=document.getElementById('propertyLocation').value||'Não informado',author=document.getElementById('serviceAuthor').value||'WB Aero Pro',date=document.getElementById('serviceDate').value||new Date().toLocaleDateString('en-CA'),kind=document.getElementById('deliverableType').value,desc=document.getElementById('serviceDescription').value||'Não informado',notes=document.getElementById('clientNotes').value||document.getElementById('notes').value||'Não informado',area=points.length>=3?polygonArea(points)/10000:0,per=points.length>=3?points.reduce((sum,p,i)=>sum+(i?dist(points[i-1],p):0),0)+dist(points[points.length-1],points[0]):0;let y=18;doc.setFillColor(6,26,43);doc.rect(0,0,210,34,'F');doc.setTextColor(255,255,255);doc.setFont('helvetica','bold');doc.setFontSize(19);doc.text('WB AERO PRO',14,15);doc.setFont('helvetica','normal');doc.setFontSize(9);doc.text('RELATÓRIO DO LEVANTAMENTO',14,24);const logo=document.getElementById('brandLogo');if(logo?.complete&&logo.naturalWidth){try{doc.addImage(logo,'PNG',176,4,25,25)}catch(e){}}y=46;const section=(t)=>{doc.setTextColor(8,69,101);doc.setFont('helvetica','bold');doc.setFontSize(13);doc.text(t,14,y);y+=8;doc.setTextColor(30,45,58);doc.setFont('helvetica','normal');doc.setFontSize(10)};const line=(k,v)=>{const labelX=14,valueX=82,valueW=114;doc.setFont('helvetica','bold');doc.setFontSize(9);const labelLines=doc.splitTextToSize(String(k)+':',62);doc.text(labelLines,labelX,y);doc.setFont('helvetica','normal');doc.setFontSize(9);const valueLines=doc.splitTextToSize(String(v),valueW);doc.text(valueLines,valueX,y);y+=Math.max(labelLines.length,valueLines.length)*4.8+2;if(y>275){doc.addPage();y=18}};section('1. Identificação do serviço');line('Cliente',client);line('Propriedade',property);line('Localização',location);line('Responsável',author);line('Data',date);line('Produto entregue',kind);line('Descrição',desc);y+=3;section('2. Resultados do levantamento');line('Área calculada',area?fmt(area,4)+' ha ('+fmt(area*10000,2)+' m²)':'Não consta no KML — arquivo contém rota, não polígono de terreno');line('Perímetro',per?fmt(per,2)+' m':'Não consta no KML');line('Distância da rota',importedKmlMeta.routeDistanceM>0?fmt(importedKmlMeta.routeDistanceM,2)+' m':'Não consta no KML');line('Waypoints / vértices',points.length);line('Fotos registradas/importadas',photoRows.length);line('Pontos de localização',importedKmlMeta.locationPoints??points.length);line('Fotos verificadas com GPS EXIF',photoRows.filter(r=>r.gps).length);line('Altitude',document.getElementById('techAltitude').value?document.getElementById('techAltitude').value+' m':'Não informado');line('Inclinação do gimbal',document.getElementById('techGimbal').value?document.getElementById('techGimbal').value+'°':'Não informado');line('Modelo 3D',clientAssets.model?clientAssets.model.name:'Não anexado');line('Observações',notes);
+document.getElementById('makeClientPdf').onclick=async()=>{if(!window.jspdf?.jsPDF){alert('A biblioteca de PDF não carregou. Verifique a internet.');return}const status=document.getElementById('clientPdfStatus');status.textContent='Preparando relatório...';try{const {jsPDF}=window.jspdf,doc=new jsPDF({unit:'mm',format:'a4'}),client=document.getElementById('clientName').value||'Não informado',property=document.getElementById('propertyName').value||document.getElementById('projectName').value||'Levantamento',location=document.getElementById('propertyLocation').value||'Não informado',author='Wesley / WB Aero Pro',date=document.getElementById('serviceDate').value||new Date().toLocaleDateString('en-CA'),kind=document.getElementById('deliverableType').value,desc=document.getElementById('serviceDescription').value||'Não informado',notes=document.getElementById('clientNotes').value||document.getElementById('notes').value||'Não informado',isBoundary=(importedGeometryKind==='polígono'||(!importedGeometryKind&&points.length>=3)),area=isBoundary&&points.length>=3?polygonArea(points)/10000:0,per=isBoundary&&points.length>=3?points.reduce((sum,p,i)=>sum+(i?dist(points[i-1],p):0),0)+dist(points[points.length-1],points[0]):0;let y=18;doc.setFillColor(6,26,43);doc.rect(0,0,210,34,'F');doc.setTextColor(255,255,255);doc.setFont('helvetica','bold');doc.setFontSize(19);doc.text('WB AERO PRO',14,15);doc.setFont('helvetica','normal');doc.setFontSize(9);doc.text('RELATÓRIO DO LEVANTAMENTO',14,24);const logo=document.getElementById('brandLogo');if(logo?.complete&&logo.naturalWidth){try{doc.addImage(logo,'PNG',176,4,25,25)}catch(e){}}y=46;const section=(t)=>{doc.setTextColor(8,69,101);doc.setFont('helvetica','bold');doc.setFontSize(13);doc.text(t,14,y);y+=8;doc.setTextColor(30,45,58);doc.setFont('helvetica','normal');doc.setFontSize(10)};const line=(k,v)=>{const labelX=14,valueX=82,valueW=114;doc.setFont('helvetica','bold');doc.setFontSize(9);const labelLines=doc.splitTextToSize(String(k)+':',62);doc.text(labelLines,labelX,y);doc.setFont('helvetica','normal');doc.setFontSize(9);const valueLines=doc.splitTextToSize(String(v),valueW);doc.text(valueLines,valueX,y);y+=Math.max(labelLines.length,valueLines.length)*4.8+2;if(y>275){doc.addPage();y=18}};section('1. Identificação do serviço');line('Cliente',client);line('Propriedade',property);line('Localização',location);line('Responsável',author);line('Data',date);line('Produto entregue',kind);line('Descrição',desc);y+=3;section('2. Resultados do levantamento');line('Área calculada',area?fmt(area,4)+' ha ('+fmt(area*10000,2)+' m²)':'Não consta no KML — arquivo contém rota, não polígono de terreno');line('Perímetro',per?fmt(per,2)+' m':'Não consta no KML');line('Distância da rota',importedKmlMeta.routeDistanceM>0?fmt(importedKmlMeta.routeDistanceM,2)+' m':'Não consta no KML');line('Waypoints / vértices',points.length);line('Fotos registradas/importadas',photoRows.length);line('Pontos de localização',importedKmlMeta.locationPoints??points.length);line('Coordenadas da rota',importedKmlMeta.routeCoordinateCount||points.length);line('Fotos verificadas com GPS EXIF',photoRows.filter(r=>r.gps).length);line('Altitude AGL',document.getElementById('techAltitude').value||'Não informado');line('Altitude ATL',document.getElementById('techAtl')?.value||'Não informado');line('Elevação do terreno',document.getElementById('techElevation')?.value||'Não informado');line('Direção / heading',document.getElementById('techHeading')?.value||'Não informado');line('Inclinação do gimbal',document.getElementById('techGimbal').value||'Não informado');line('Modelo 3D',clientAssets.model?clientAssets.model.name:'Não anexado');line('Observações',notes);
 if(clientAssets.cover){y+=5;if(y>235){doc.addPage();y=20}section('3. Fotografia de destaque');const data=await readAsDataURL(clientAssets.cover);let fmtImg=clientAssets.cover.type==='image/png'?'PNG':'JPEG';const props=doc.getImageProperties(data);const w=180,h=Math.min(105,180*props.height/props.width);doc.addImage(data,fmtImg,14,y,w,h);y+=h+8}
 if(clientAssets.ortho){if(y>220){doc.addPage();y=20}section('4. Resultado cartográfico 2D');const data=await readAsDataURL(clientAssets.ortho),props=doc.getImageProperties(data),w=180,h=Math.min(115,180*props.height/props.width);doc.addImage(data,clientAssets.ortho.type==='image/png'?'PNG':'JPEG',14,y,w,h);y+=h+8}else{if(y>260){doc.addPage();y=20}section('4. Resultado cartográfico 2D');line('Status','Imagem 2D não anexada.')}
 if(y>255){doc.addPage();y=20}section('5. Modelo tridimensional 3D');line('Arquivo',clientAssets.model?clientAssets.model.name:'Não anexado');line('Visualização','O modelo 3D pode ser aberto na página Entrega ao Cliente quando o arquivo GLB/glTF estiver anexado. O PDF registra o nome do arquivo, mas não incorpora o modelo interativo.');
 if(y>255){doc.addPage();y=20}section('6. Vídeo do levantamento');line('Arquivo',clientAssets.video?clientAssets.video.name:'Não anexado');const videoLink=(document.getElementById('surveyVideoUrl').value||'').trim();if(videoLink){if(!/^https?:\/\//i.test(videoLink))throw new Error('O link do vídeo deve começar com https:// ou http://');doc.setTextColor(0,90,160);doc.setFont('helvetica','bold');doc.textWithLink('ASSISTIR AO VÍDEO',14,y,{url:videoLink});doc.setTextColor(30,45,58);doc.setFont('helvetica','normal');y+=7}else line('Link para assistir','Não informado — adicione um link público para o cliente conseguir abrir o vídeo.');
-if(points.length>=3){if(y>245){doc.addPage();y=20}section('6. Coordenadas dos vértices');doc.setFontSize(8);doc.text('Ponto',14,y);doc.text('Latitude',42,y);doc.text('Longitude',95,y);doc.text('Lado (m)',155,y);y+=5;points.forEach((p,i)=>{if(y>280){doc.addPage();y=18}doc.text(String(i+1),14,y);doc.text(p.lat.toFixed(7),42,y);doc.text(p.lng.toFixed(7),95,y);doc.text(fmt(dist(p,points[(i+1)%points.length]),2),155,y);y+=5})}
+if(points.length>=2){if(y>245){doc.addPage();y=20}section(isBoundary?'6. Coordenadas dos vértices':'6. Waypoints da rota importada');doc.setFontSize(8);doc.text('Ponto',14,y);doc.text('Latitude',42,y);doc.text('Longitude',95,y);if(isBoundary)doc.text('Lado (m)',155,y);y+=5;points.forEach((p,i)=>{if(y>280){doc.addPage();y=18}doc.text(String(i+1),14,y);doc.text(p.lat.toFixed(7),42,y);doc.text(p.lng.toFixed(7),95,y);if(isBoundary)doc.text(fmt(dist(p,points[(i+1)%points.length]),2),155,y);y+=5})}
 if(y>260){doc.addPage();y=20}else y+=8;doc.setFontSize(8);doc.setTextColor(95,105,115);doc.text(doc.splitTextToSize('Nota: os valores de área e perímetro são calculados a partir dos vértices marcados no mapa e devem ser conferidos conforme a finalidade do serviço. A inclusão de imagens e arquivos nesta página não significa que o aplicativo tenha executado o processamento fotogramétrico. A qualidade e a precisão dos produtos dependem das imagens originais, do processamento e da validação técnica.',180),14,y);doc.save((safeName()||'levantamento')+'_entrega_cliente.pdf');status.textContent='Relatório PDF gerado. Confira o arquivo salvo no dispositivo.'}catch(err){console.error(err);status.textContent='Não foi possível gerar o PDF. Confira os formatos das imagens e tente novamente.';alert('Erro ao montar o PDF: '+(err.message||err))}};
 document.getElementById('serviceDate').value=new Date().toLocaleDateString('en-CA');
 
@@ -711,188 +710,113 @@ convertKmzBtn.onclick=async()=>{
   }catch(err){kmzStatus.textContent='Falha ao gerar KMZ DJI/WPML: '+(err?.message||err);alert(kmzStatus.textContent);}
 };
 
-// Importação de coordenadas de levantamento KMZ/KML.
-// Compatível com Polygon, LinearRing, LineString, gx:Track e pontos exportados individualmente.
+// Importação KML/KMZ Litchi: lê todos os KML internos e os metadados reais de cada waypoint.
 (function(){
-  const input=document.getElementById('processingSurveyFile');
-  if(!input)return;
-  const importButton=document.getElementById('importSurveyBtn');
-  if(importButton)importButton.addEventListener('click',()=>input.click());
-  const status=document.getElementById('processingSurveyStatus');
-  const el=id=>document.getElementById(id);
+  const input=document.getElementById('processingSurveyFile');if(!input)return;
+  const importButton=document.getElementById('importSurveyBtn');if(importButton)importButton.addEventListener('click',()=>input.click());
+  const status=document.getElementById('processingSurveyStatus'),el=id=>document.getElementById(id);
   const fmt=(n,d=2)=>Number(n).toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d});
+  const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,'');
   const same=(a,b)=>Math.abs(a.lat-b.lat)<1e-8&&Math.abs(a.lng-b.lng)<1e-8;
-  function parseTupleList(raw,separator){
-    const pts=[];
-    const tokens=separator==='gx'?String(raw||'').trim().split(/\s+/):String(raw||'').trim().split(/[\s;]+/);
-    for(const token of tokens){
-      const v=token.split(',');
-      let lon,lat;
-      if(separator==='gx'){
-        const q=token.trim().split(/\s+/); if(q.length<2)continue;
-        lon=Number(q[0]);lat=Number(q[1]);
-      }else{
-        if(v.length<2)continue;lon=Number(v[0]);lat=Number(v[1]);
-      }
-      if(!Number.isFinite(lat)||!Number.isFinite(lon)||Math.abs(lat)>90||Math.abs(lon)>180)continue;
-      const p={lat,lng:lon};if(!pts.length||!same(pts[pts.length-1],p))pts.push(p);
-    }
-    if(pts.length>3&&same(pts[0],pts[pts.length-1]))pts.pop();
-    return pts;
-  }
-  function descendants(root,name){
-    let a=[];try{a=Array.from(root.getElementsByTagNameNS('*',name));}catch(e){}
-    if(!a.length)try{a=Array.from(root.getElementsByTagName('*')).filter(x=>(x.localName||x.nodeName.split(':').pop()).toLowerCase()===name.toLowerCase());}catch(e){}
-    return a;
+  function descendants(root,name){return Array.from(root.getElementsByTagName('*')).filter(x=>norm(x.localName||x.nodeName.split(':').pop())===norm(name));}
+  function parseTupleList(raw){const pts=[];for(const token of String(raw||'').trim().split(/[\s;]+/)){const v=token.split(',');if(v.length<2)continue;const lng=Number(v[0]),lat=Number(v[1]);if(!Number.isFinite(lat)||!Number.isFinite(lng)||Math.abs(lat)>90||Math.abs(lng)>180)continue;const q={lat,lng};if(!pts.length||!same(pts[pts.length-1],q))pts.push(q);}if(pts.length>3&&same(pts[0],pts[pts.length-1]))pts.pop();return pts;}
+  const distance=(a,b)=>{const R=6371008.8,r=Math.PI/180,d1=(b.lat-a.lat)*r,d2=(b.lng-a.lng)*r,q=Math.sin(d1/2)**2+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin(d2/2)**2;return 2*R*Math.asin(Math.sqrt(q));};
+  const median=arr=>{const a=arr.filter(Number.isFinite).sort((x,y)=>x-y);if(!a.length)return null;const m=Math.floor(a.length/2);return a.length%2?a[m]:(a[m-1]+a[m])/2;};
+  function parseKml(xml){
+    const doc=new DOMParser().parseFromString(xml,'application/xml');if(doc.querySelector('parsererror'))throw new Error('KML inválido.');
+    // Um polígono explícito é o único tipo de geometria que autoriza área e perímetro do terreno.
+    const polygons=descendants(doc,'Polygon');for(const pg of polygons){const rings=descendants(pg,'LinearRing'),c=rings.length?descendants(rings[0],'coordinates')[0]:descendants(pg,'coordinates')[0];const pts=c?parseTupleList(c.textContent):[];if(pts.length>=3)return {points:pts,kind:'polígono'};}
+    // KML do Litchi contém a rota em LineString e os parâmetros em Placemark WP n.
+    const lines=descendants(doc,'LineString');let bestLine=[];for(const ln of lines){const c=descendants(ln,'coordinates')[0];const pts=c?parseTupleList(c.textContent):[];if(pts.length>bestLine.length)bestLine=pts;}if(bestLine.length>=2)return {points:bestLine,kind:'rota'};
+    // Fallback: pontos WP individuais. Ordena pelo número do waypoint, nunca fecha como polígono.
+    const pms=descendants(doc,'Placemark').map(pm=>{const name=descendants(pm,'name')[0]?.textContent||'';const m=name.match(/\bWP\s*(\d+)/i);const c=descendants(pm,'Point').flatMap(pt=>descendants(pt,'coordinates'))[0];const pts=c?parseTupleList(c.textContent):[];return {n:m?Number(m[1]):Number.MAX_SAFE_INTEGER,points:pts};}).filter(x=>x.points.length).sort((a,b)=>a.n-b.n);
+    const waypoints=[];for(const item of pms){const q=item.points[0];if(!waypoints.length||!same(waypoints[waypoints.length-1],q))waypoints.push(q);}if(waypoints.length>=2)return {points:waypoints,kind:'waypoints'};
+    // Último recurso: primeira sequência de coordenadas com dois ou mais pontos.
+    for(const c of descendants(doc,'coordinates')){const pts=parseTupleList(c.textContent);if(pts.length>=2)return {points:pts,kind:'rota'};}
+    return {points:[],kind:''};
   }
   function extractKmlMetadata(xml){
     const doc=new DOMParser().parseFromString(xml,'application/xml');
-    const all=Array.from(doc.getElementsByTagName('*'));
-    const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,'');
-    const entries=[];
-    for(const node of all){
-      const local=node.localName||node.nodeName.split(':').pop();
-      const key=norm(node.getAttribute?.('name')||local);
-      const value=(node.textContent||'').trim();
-      if(key&&value)entries.push([key,value]);
-      // ExtendedData pode guardar o nome no atributo name e o valor no elemento filho <value>.
-      if(node.hasAttribute?.('name')){
-        const val=Array.from(node.children||[]).find(c=>norm(c.localName)==='value');
-        if(val?.textContent?.trim())entries.push([norm(node.getAttribute('name')),val.textContent.trim()]);
-      }
-    }
-    const findNumber=keys=>{
-      for(const [k,v] of entries){if(!keys.some(x=>k.includes(x)))continue;
-        const match=String(v).replace(',','.').match(/-?\d+(?:\.\d+)?/);if(match){const n=Number(match[0]);if(Number.isFinite(n)&&n>=0)return n;}}
-      return null;
-    };
-    // Litchi exporta os parâmetros de cada waypoint dentro de <description>
-    // (HTML/CDATA), e não em ExtendedData. Ler os campos por waypoint.
-    const placemarks=Array.from(doc.getElementsByTagName('*')).filter(n=>norm(n.localName||n.nodeName.split(':').pop())==='placemark');
-    const waypointRows=placemarks.map(pm=>{
-      const name=Array.from(pm.children||[]).find(c=>norm(c.localName||c.nodeName)==='name')?.textContent||'';
-      const description=Array.from(pm.children||[]).find(c=>norm(c.localName||c.nodeName)==='description')?.textContent||'';
-      const isWaypoint=/^\s*WP\s*\d+\s*$/i.test(name);
-      const aglMatch=description.match(/\bAGL\s*[:=]?\s*(-?\d+(?:[.,]\d+)?)\s*m\b/i);
-      const gimbalMatch=description.match(/inclina[cç][aã]o\s+do\s+gimbal\s*[:=]?\s*(-?\d+(?:[.,]\d+)?)\s*°/i);
-      const photoMatch=description.match(/(?:photo(?:graph)?|fotografia|captura)\s*[:=]?\s*(yes|true|1|sim|foto)/i);
-      return {isWaypoint,agl:aglMatch?Number(aglMatch[1].replace(',','.')):null,gimbal:gimbalMatch?Number(gimbalMatch[1].replace(',','.')):null,photo:!!photoMatch};
-    }).filter(x=>x.isWaypoint);
-    const median=arr=>{const a=arr.filter(Number.isFinite).sort((x,y)=>x-y);if(!a.length)return null;const m=Math.floor(a.length/2);return a.length%2?a[m]:(a[m-1]+a[m])/2;};
-    const altitudeAGL=median(waypointRows.map(x=>x.agl));
-    const gimbalAngle=median(waypointRows.map(x=>x.gimbal));
-    const waypointCount=waypointRows.length;
-    const locationPoints=waypointCount||all.filter(n=>norm(n.localName||n.nodeName.split(':').pop())==='point').length;
-    // Calcula a extensão da rota a partir do LineString do Litchi, sem tratar
-    // os waypoints como um polígono de área.
-    const coordNodes=all.filter(n=>norm(n.localName||n.nodeName.split(':').pop())==='coordinates');
+    const pms=descendants(doc,'Placemark');
+    const rows=pms.map(pm=>{
+      const name=descendants(pm,'name')[0]?.textContent||'';
+      if(!/^\s*WP\s*\d+\s*$/i.test(name))return null;
+      const raw=descendants(pm,'description')[0]?.textContent||'';
+      const text=raw
+        .replace(/<br\s*\/?>/gi,'\n')
+        .replace(/<[^>]*>/g,' ')
+        .replace(/&nbsp;/gi,' ')
+        .replace(/&amp;/gi,'&')
+        .replace(/&#(\d+);/g,(_,n)=>String.fromCharCode(Number(n)))
+        .replace(/\s+/g,' ')
+        .trim();
+      const get=(re)=>{
+        const m=text.match(re);
+        if(!m)return null;
+        const n=Number(String(m[1]).replace(',','.'));
+        return Number.isFinite(n)?n:null;
+      };
+      return {
+        agl:get(/\bAGL\s*[:=]?\s*(-?\d+(?:[.,]\d+)?)\s*m?\b/i),
+        atl:get(/\bATL\s*[:=]?\s*(-?\d+(?:[.,]\d+)?)\s*m?\b/i),
+        elevation:get(/Eleva[cç][aã]o\s*[:=]?\s*(-?\d+(?:[.,]\d+)?)\s*m?\b/i),
+        heading:get(/Dire[cç][aã]o\s*[:=]?\s*(-?\d+(?:[.,]\d+)?)\s*°/i),
+        gimbal:get(/Inclina[cç][aã]o\s+do\s+gimbal\s*[:=]?\s*(-?\s*\d+(?:[.,]\d+)?)\s*°/i)
+      };
+    }).filter(Boolean);
+    const lines=descendants(doc,'LineString')
+      .map(x=>descendants(x,'coordinates')[0])
+      .filter(Boolean)
+      .map(c=>parseTupleList(c.textContent))
+      .sort((a,b)=>b.length-a.length);
+    const line=lines[0]||[];
     let routeDistanceM=0;
-    const haversine=(a,b)=>{const R=6371008.8,r=Math.PI/180,d1=(b.lat-a.lat)*r,d2=(b.lng-a.lng)*r,q=Math.sin(d1/2)**2+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin(d2/2)**2;return 2*R*Math.asin(Math.sqrt(q));};
-    for(const node of coordNodes){
-      const parentName=norm(node.parentNode?.localName||'');
-      if(parentName!=='linestring')continue;
-      const coords=String(node.textContent||'').trim().split(/[\s;]+/).map(t=>{const v=t.split(',');return v.length>=2?{lng:Number(v[0]),lat:Number(v[1])}:null;}).filter(p=>p&&Number.isFinite(p.lat)&&Number.isFinite(p.lng));
-      if(coords.length>1){for(let i=1;i<coords.length;i++)routeDistanceM+=haversine(coords[i-1],coords[i]);break;}
-    }
-    return {locationPoints,waypointCount,altitudeAGL,gimbalAngle,routeDistanceM};
+    for(let i=1;i<line.length;i++)routeDistanceM+=distance(line[i-1],line[i]);
+    const stats=key=>{
+      const values=rows.map(x=>x[key]).filter(Number.isFinite).sort((a,b)=>a-b);
+      if(!values.length)return {median:null,min:null,max:null,count:0};
+      const mid=Math.floor(values.length/2);
+      return {median:values.length%2?values[mid]:(values[mid-1]+values[mid])/2,min:values[0],max:values[values.length-1],count:values.length};
+    };
+    const agl=stats('agl'),atl=stats('atl'),elevation=stats('elevation'),heading=stats('heading'),gimbal=stats('gimbal');
+    const wpCount=rows.length;
+    const pointCount=descendants(doc,'Point').length;
+    const rawRouteCoords=lines.length?lines[0].length:0;
+    return {
+      locationPoints:wpCount||pointCount,
+      waypointCount:wpCount,
+      routeCoordinateCount:rawRouteCoords,
+      altitudeAGL:agl.median,altitudeAGLRange:agl,
+      altitudeATL:atl.median,altitudeATLRange:atl,
+      terrainElevation:elevation.median,terrainElevationRange:elevation,
+      heading:heading.median,headingRange:heading,
+      gimbalAngle:gimbal.median,gimbalRange:gimbal,
+      routeDistanceM
+    };
   }
-  function parseKml(xml){
-    const doc=new DOMParser().parseFromString(xml,'application/xml');
-    const polygons=descendants(doc,'Polygon');
-    for(const poly of polygons){
-      const outer=descendants(poly,'outerBoundaryIs')[0]||poly;
-      const ring=descendants(outer,'LinearRing')[0]||outer;
-      const c=descendants(ring,'coordinates')[0]||descendants(poly,'coordinates')[0];
-      const p=c?parseTupleList(c.textContent):[];
-      if(p.length>=3)return {points:p,kind:'polígono'};
-    }
-    // Fallback 1: caminhos/linhas que já contêm a sequência completa do perímetro.
-    let best=[];
-    for(const node of [...descendants(doc,'coordinates'),...descendants(doc,'coord')]){
-      const p=parseTupleList(node.textContent,node.localName==='coord'?'gx':undefined);
-      if(p.length>best.length)best=p;
-    }
-    if(best.length>=3)return {points:best,kind:'sequência de coordenadas'};
-    // Fallback 2: exportadores que gravam cada vértice como um Placemark/Point separado.
-    const pointNodes=descendants(doc,'Point');
-    const gathered=[];
-    for(const node of pointNodes){
-      const c=descendants(node,'coordinates')[0];
-      if(!c)continue;
-      const p=parseTupleList(c.textContent);
-      if(p.length)gathered.push(...p);
-    }
-    const unique=[];
-    for(const p of gathered)if(!unique.some(q=>same(q,p)))unique.push(p);
-    if(unique.length>=3)return {points:unique,kind:'pontos individuais'};
-    // Fallback 3: blocos de coordenadas encontrados diretamente no texto XML.
-    const matches=[...String(xml).matchAll(/<(?:[\w.-]+:)?coordinates\b[^>]*>([\s\S]*?)<\/(?:[\w.-]+:)?coordinates\s*>/gi)];
-    const chunks=matches.map(m=>parseTupleList(m[1])).filter(p=>p.length);
-    const merged=[];
-    for(const chunk of chunks)for(const p of chunk)if(!merged.some(q=>same(q,p)))merged.push(p);
-    if(merged.length>=3)return {points:merged,kind:'coordenadas reunidas'};
-    return {points:[],kind:''};
-  }
-  const areaM2=p=>{
-    const R=6378137,r=Math.PI/180;let s=0;
-    for(let i=0;i<p.length;i++){const a=p[i],b=p[(i+1)%p.length];s+=(b.lng-a.lng)*r*(2+Math.sin(a.lat*r)+Math.sin(b.lat*r));}
-    return Math.abs(s*R*R/2);
-  };
-  const dist=(a,b)=>{
-    const R=6371008.8,r=Math.PI/180,d1=(b.lat-a.lat)*r,d2=(b.lng-a.lng)*r;
-    const q=Math.sin(d1/2)**2+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin(d2/2)**2;
-    return 2*R*Math.asin(Math.sqrt(q));
-  };
-  const perimeter=p=>p.reduce((s,a,i)=>s+dist(a,p[(i+1)%p.length]),0);
+  function setField(id,value,suffix='',range=null){const e=el(id);if(!e)return;if(value===null||value===undefined){e.value='';return;}let out=fmt(value,1)+(suffix||'');if(range&&range.min!==null&&range.max!==null&&Math.abs(range.max-range.min)>0.05)out+=' | faixa '+fmt(range.min,1)+' a '+fmt(range.max,1)+(suffix||'');e.value=out;}
   function message(t,ok){status.textContent=t;status.style.color=ok?'#087449':'#b42318';}
-  function reset(){['surveyVertexCount','surveyAreaValue','surveyPerimeterValue','surveyCenterValue'].forEach(id=>{if(el(id))el(id).textContent='—';});}
-  input.addEventListener('change',async()=>{
-    const file=input.files&&input.files[0];if(!file)return;
-    reset();message('Abrindo arquivo e lendo as coordenadas...',true);
-    try{
-      const ext=file.name.split('.').pop().toLowerCase();
-      if(ext!=='kml')throw new Error('Formato não suportado. Selecione somente um arquivo .KML.');
-      const docs=[{name:file.name,text:await file.text()}];
-      let chosen=null;
-      for(const item of docs){
-        const result=parseKml(item.text);
-        if(result.points.length>=3&&(!chosen||result.points.length>chosen.points.length))chosen={...result,name:item.name,xml:item.text};
-      }
-      if(!chosen)throw new Error('Não encontrei pelo menos três coordenadas de vértices no arquivo.');
-      const p=chosen.points,isPolygon=chosen.kind==='polígono',A=isPolygon?areaM2(p):null,P=isPolygon?perimeter(p):null;importedKmlMeta=extractKmlMetadata(chosen.xml);window.wbAeroImportedKmlText=chosen.xml;window.wbAeroImportedKmlName=chosen.name;
-      const center={lat:p.reduce((s,x)=>s+x.lat,0)/p.length,lng:p.reduce((s,x)=>s+x.lng,0)/p.length};
-      const areaLabel=isPolygon?fmt(A/10000,4)+' ha ('+fmt(A,2)+' m²)':'Não consta: o KML contém rota, não limite de terreno';
-      el('surveyVertexCount').textContent=String(p.length);
-      el('surveyAreaValue').textContent=areaLabel;
-      el('surveyPerimeterValue').textContent=isPolygon?fmt(P,2)+' m':'Não consta no KML';
-      if(el('surveyRouteDistance'))el('surveyRouteDistance').textContent=importedKmlMeta.routeDistanceM>0?fmt(importedKmlMeta.routeDistanceM,2)+' m':'Não consta no KML';
-      el('surveyCenterValue').textContent=fmt(center.lat,6)+', '+fmt(center.lng,6);
-      if(el('surveyLocationPoints'))el('surveyLocationPoints').textContent=String(importedKmlMeta.locationPoints??0);
-      // Preenche os parâmetros técnicos que o KML realmente contém.
-      if(importedKmlMeta.altitudeAGL!==null&&el('techAltitude'))el('techAltitude').value=fmt(importedKmlMeta.altitudeAGL,1);
-      if(importedKmlMeta.gimbalAngle!==null&&el('techGimbal'))el('techGimbal').value=fmt(importedKmlMeta.gimbalAngle,1);
-      // O KML Litchi não declara modo 2D/3D, passagens, GSD ou disparo da câmera;
-      // esses campos ficam como não informados em vez de receber valores inventados.
-      updatePhotoMetrics();
+  function reset(){['surveyVertexCount','surveyAreaValue','surveyPerimeterValue','surveyCenterValue','surveyRouteDistance','surveyRouteCoordinates'].forEach(id=>{if(el(id))el(id).textContent='—';});}
+  async function getKmlDocuments(file){const ext=file.name.split('.').pop().toLowerCase();if(ext==='kml')return [{name:file.name,text:await file.text()}];if(ext!=='kmz')throw new Error('Selecione um arquivo KML ou KMZ.');if(!window.JSZip)throw new Error('A biblioteca para abrir KMZ não carregou. Verifique a internet.');const zip=await JSZip.loadAsync(file);const entries=Object.values(zip.files).filter(x=>!x.dir&&/\.kml$/i.test(x.name)).sort((a,b)=>{const rank=n=>/^(doc\.kml|wpmz\/template\.kml|wpmz\/doc\.kml)$/i.test(n)?0:1;return rank(a.name)-rank(b.name)||a.name.localeCompare(b.name);});if(!entries.length)throw new Error('Não encontrei nenhum arquivo KML dentro do KMZ.');const out=[];for(const entry of entries)out.push({name:entry.name,text:await entry.async('string')});return out;}
+  input.addEventListener('change',async()=>{const file=input.files&&input.files[0];if(!file)return;reset();message('Abrindo arquivo e procurando os KML internos...',true);
+    try{const docs=await getKmlDocuments(file);let chosen=null;for(const item of docs){const result=parseKml(item.text);if(result.points.length>=2&&(!chosen||result.points.length>chosen.points.length||(result.kind==='polígono'&&chosen.kind!=='polígono')))chosen={...result,name:item.name,xml:item.text};}
+      if(!chosen)throw new Error('Não encontrei polígono, rota ou waypoints válidos no arquivo.');
+      const meta=extractKmlMetadata(chosen.xml);importedKmlMeta=meta;importedGeometryKind=chosen.kind;window.wbAeroImportedKmlText=chosen.xml;window.wbAeroImportedKmlName=chosen.name;
+      const pts=chosen.points,center={lat:pts.reduce((s,x)=>s+x.lat,0)/pts.length,lng:pts.reduce((s,x)=>s+x.lng,0)/pts.length};const isPolygon=chosen.kind==='polígono';
+      const area=isPolygon?(()=>{const R=6378137,r=Math.PI/180;let sum=0;for(let i=0;i<pts.length;i++){const a=pts[i],b=pts[(i+1)%pts.length];sum+=(b.lng-a.lng)*r*(2+Math.sin(a.lat*r)+Math.sin(b.lat*r));}return Math.abs(sum*R*R/2);})():null;
+      const perimeter=isPolygon?pts.reduce((s,a,i)=>s+distance(a,pts[(i+1)%pts.length]),0):null;
+      const areaLabel=isPolygon?fmt(area/10000,4)+' ha ('+fmt(area,2)+' m²)':'Não consta no KML: rota sem polígono de terreno';
+      el('surveyVertexCount').textContent=String(meta.waypointCount||pts.length);el('surveyAreaValue').textContent=areaLabel;el('surveyPerimeterValue').textContent=isPolygon?fmt(perimeter,2)+' m':'Não consta no KML';el('surveyCenterValue').textContent=fmt(center.lat,6)+', '+fmt(center.lng,6);if(el('surveyLocationPoints'))el('surveyLocationPoints').textContent=String(meta.locationPoints??pts.length);if(el('surveyRouteCoordinates'))el('surveyRouteCoordinates').textContent=String(meta.routeCoordinateCount||pts.length);if(el('surveyRouteDistance'))el('surveyRouteDistance').textContent=meta.routeDistanceM>0?fmt(meta.routeDistanceM,2)+' m':'Não consta no KML';
+      setField('techAltitude',meta.altitudeAGL,' m',meta.altitudeAGLRange);setField('techAtl',meta.altitudeATL,' m',meta.altitudeATLRange);setField('techElevation',meta.terrainElevation,' m',meta.terrainElevationRange);setField('techHeading',meta.heading,'°',meta.headingRange);setField('techGimbal',meta.gimbalAngle,'°',meta.gimbalRange);
       if(el('clientArea'))el('clientArea').value=areaLabel;
-      const importedName=file.name.replace(/\.kml$/i,'');
-      if(el('propertyName')&&!el('propertyName').value)el('propertyName').value=importedName;
-      if(el('projectName')&&(!el('projectName').value||el('projectName').value==='Meu levantamento'))el('projectName').value=importedName;
-      const line='Levantamento importado: '+file.name+' | '+p.length+' coordenadas | Área: '+areaLabel+' | Distância da rota: '+(importedKmlMeta.routeDistanceM>0?fmt(importedKmlMeta.routeDistanceM,2)+' m':'não informada')+' | Centro: '+fmt(center.lat,6)+', '+fmt(center.lng,6);
-      if(el('clientNotes')){const n=el('clientNotes'),old=(n.value||'').split('\n').filter(x=>!x.startsWith('Levantamento importado:')).join('\n').trim();n.value=(old?old+'\n':'')+line;}
-      window.wbAeroImportedSurvey={fileName:file.name,kmlFile:chosen.name,vertices:p,areaM2:A,areaHa:A===null?null:A/10000,perimeterM:P,routeDistanceM:importedKmlMeta.routeDistanceM,center,sourceKind:chosen.kind};
-      // Mantém a geometria importada disponível ao PDF e às demais rotinas da página.
-      if(typeof points!=='undefined'){points=p.map(x=>({lat:x.lat,lng:x.lng}));}
-      // Limpa qualquer grade antiga e atualiza todas as medidas usadas pelo mapa e pelo PDF.
-      if(typeof gridPlan!=='undefined')gridPlan=null;
-      if(typeof clearGridLayers==='function')clearGridLayers();
-      if(typeof update==='function')update();
-      if(typeof map!=='undefined'&&map&&p.length){map.invalidateSize();map.fitBounds(L.latLngBounds(p.map(x=>[x.lat,x.lng])).pad(0.12),{animate:false});}
-      // Registra os dados geométricos completos para o relatório e para consultas futuras na sessão.
-      window.wbAeroImportedSurvey={fileName:file.name,kmlFile:chosen.name,vertices:p,areaM2:A,areaHa:A===null?null:A/10000,perimeterM:P,routeDistanceM:importedKmlMeta.routeDistanceM,center,sourceKind:chosen.kind,sideLengths:isPolygon?p.map((point,i)=>({from:i+1,to:(i+1)%p.length+1,meters:dist(point,p[(i+1)%p.length])})):[],importedAt:new Date().toISOString()};
-      message('Importação concluída: '+p.length+' coordenadas. '+(importedKmlMeta.altitudeAGL!==null?'Altitude AGL '+fmt(importedKmlMeta.altitudeAGL,1)+' m. ':'')+(importedKmlMeta.gimbalAngle!==null?'Gimbal '+fmt(importedKmlMeta.gimbalAngle,1)+'°. ':'')+'Os campos não registrados no KML permanecem como não informados.',true);
-    }catch(err){reset();window.wbAeroImportedSurvey=null;message('Erro ao importar: '+(err&&err.message?err.message:String(err)),false);}
-    finally{input.value='';}
+      const base=file.name.replace(/\.(kml|kmz)$/i,'');if(el('propertyName')&&!el('propertyName').value)el('propertyName').value=base;if(el('projectName')&&(!el('projectName').value||el('projectName').value==='Meu levantamento'))el('projectName').value=base;if(el('serviceAuthor'))el('serviceAuthor').value='Wesley / WB Aero Pro';if(el('propertyLocation')&&!el('propertyLocation').value)el('propertyLocation').value=fmt(center.lat,6)+', '+fmt(center.lng,6);if(el('serviceDescription')&&!el('serviceDescription').value)el('serviceDescription').value=chosen.kind==='polígono'?'Levantamento aéreo de área — arquivo KML/KMZ':'Levantamento aéreo por rota de waypoints — arquivo KML/KMZ';
+      const details='Arquivo importado: '+file.name+' | KML utilizado: '+chosen.name+' | '+(meta.waypointCount||pts.length)+' waypoints | ATL: '+(meta.altitudeATL===null?'não consta':fmt(meta.altitudeATL,1)+' m')+' | AGL: '+(meta.altitudeAGL===null?'não consta':fmt(meta.altitudeAGL,1)+' m')+' | Elevação: '+(meta.terrainElevation===null?'não consta':fmt(meta.terrainElevation,1)+' m')+' | Direção: '+(meta.heading===null?'não consta':fmt(meta.heading,1)+'°')+' | Gimbal: '+(meta.gimbalAngle===null?'não consta':fmt(meta.gimbalAngle,1)+'°')+' | Coordenadas da rota: '+(meta.routeCoordinateCount||pts.length)+' | Rota: '+(meta.routeDistanceM>0?fmt(meta.routeDistanceM,2)+' m':'não consta')+' | Área/perímetro: '+(isPolygon?'calculados a partir do polígono':'não disponíveis: o KML contém rota, não limite fechado');
+      if(el('clientNotes')){const n=el('clientNotes'),old=(n.value||'').split('\n').filter(x=>!x.startsWith('Arquivo importado:')).join('\n').trim();n.value=(old?old+'\n':'')+details;}
+      points=pts.map(x=>({lat:x.lat,lng:x.lng}));if(typeof gridPlan!=='undefined')gridPlan=null;if(typeof clearGridLayers==='function')clearGridLayers();if(typeof update==='function')update();if(typeof map!=='undefined'&&map&&pts.length){map.invalidateSize();map.fitBounds(L.latLngBounds(pts.map(x=>[x.lat,x.lng])).pad(0.12),{animate:false});}
+      window.wbAeroImportedSurvey={fileName:file.name,kmlFile:chosen.name,vertices:pts,areaM2:area,areaHa:area===null?null:area/10000,perimeterM:perimeter,routeDistanceM:meta.routeDistanceM,center,sourceKind:chosen.kind,sideLengths:isPolygon?pts.map((point,i)=>({from:i+1,to:(i+1)%pts.length+1,meters:distance(point,pts[(i+1)%pts.length])})):[],metadata:meta,importedAt:new Date().toISOString()};
+      if(el('clientArea'))el('clientArea').value=areaLabel;updatePhotoMetrics();
+      message('Importação concluída: '+(meta.waypointCount||pts.length)+' waypoints. '+(meta.altitudeATL!==null?'ATL '+fmt(meta.altitudeATL,1)+' m; ':'')+(meta.altitudeAGL!==null?'AGL '+fmt(meta.altitudeAGL,1)+' m; ':'')+(meta.terrainElevation!==null?'elevação '+fmt(meta.terrainElevation,1)+' m; ':'')+(meta.heading!==null?'direção '+fmt(meta.heading,1)+'°; ':'')+(meta.gimbalAngle!==null?'gimbal '+fmt(meta.gimbalAngle,1)+'°; ':'')+(meta.routeDistanceM>0?'rota '+fmt(meta.routeDistanceM,2)+' m. ':'')+(isPolygon?'Área e perímetro calculados.':'Área e perímetro não existem neste KML porque ele contém uma rota, não o limite do terreno.'),true);
+    }catch(err){reset();window.wbAeroImportedSurvey=null;message('Erro ao importar: '+(err&&err.message?err.message:String(err)),false);}finally{input.value='';}
   });
 })();
 </script></body></html>
