@@ -269,7 +269,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:#25a9d0;box-sh
 <div class="client-grid">
 <div class="panel"><h2>Identificação do cliente</h2><label>Nome do cliente</label><input id="clientName" placeholder="Nome do proprietário / cliente"/><label>Nome da propriedade</label><input id="propertyName" placeholder="Fazenda, sítio, imóvel..."/><label>Localização</label><input id="propertyLocation" placeholder="Cidade / estado ou endereço"><label>Responsável pelo serviço</label><input id="serviceAuthor" placeholder="Nome / WB Aero Pro"/><label>Data do levantamento</label><input id="serviceDate" type="date"/></input></div>
 <div class="panel"><h2>Resumo do serviço</h2><label>Tipo de produto</label><select id="deliverableType"><option>Mapeamento aéreo 2D e modelo 3D</option><option>Ortomosaico 2D</option><option>Modelo 3D</option><option>Inspeção visual</option></select><label>Descrição do serviço</label><input id="serviceDescription" placeholder="Ex.: mapeamento de terreno e edificações"/><label>Observações técnicas</label><input id="clientNotes" placeholder="Informações relevantes para o cliente"/><label>Área calculada no mapeamento</label><input id="clientArea" placeholder="Será preenchida pelo projeto atual" readonly=""/></div>
-<div class="panel full"><h2>Parâmetros técnicos do levantamento</h2><p class="small">Informe os parâmetros registrados no aplicativo de voo ou no processamento. O arquivo KML normalmente fornece a geometria, não todos estes dados.</p><div class="client-grid" style="grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px"><div><label for="techAltitude">Altitude (m)</label><input id="techAltitude" type="number" min="0" step="0.1" placeholder="Ex.: 80"></div><div><label for="techMode">Modo do levantamento</label><select id="techMode"><option value="">Não informado</option><option>2D</option><option>3D</option><option>2D + 3D</option></select></div><div><label for="techOblique">Passagens oblíquas</label><select id="techOblique"><option value="">Não informado</option><option>1</option><option>2</option><option>4</option></select></div><div><label for="techNadir">Passagem nadir</label><select id="techNadir"><option value="">Não informado</option><option>Ativada</option><option>Desativada</option></select></div><div><label for="techGimbal">Inclinação do gimbal (°)</label><input id="techGimbal" type="number" min="-90" max="30" step="1" placeholder="Ex.: -72"></div><div><label for="techGsd">GSD (cm/pixel)</label><input id="techGsd" type="number" min="0" step="0.01" placeholder="Ex.: 1.34"></div><div><label for="techCapture">Modo de captura</label><select id="techCapture"><option value="">Não informado</option><option>Foto</option><option>Vídeo</option><option>Manual</option></select></div></div></div>
+<div class="panel full"><h2>Parâmetros técnicos do levantamento</h2><p class="small">Ao importar KML, os parâmetros encontrados no arquivo são preenchidos automaticamente. Campos que não estiverem registrados permanecem como “Não informado”.</p><div class="client-grid" style="grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px"><div><label for="techAltitude">Altitude (m)</label><input id="techAltitude" type="number" min="0" step="0.1" placeholder="Ex.: 80"></div><div><label for="techMode">Modo do levantamento</label><select id="techMode"><option value="">Não informado</option><option>2D</option><option>3D</option><option>2D + 3D</option></select></div><div><label for="techOblique">Passagens oblíquas</label><select id="techOblique"><option value="">Não informado</option><option>1</option><option>2</option><option>4</option></select></div><div><label for="techNadir">Passagem nadir</label><select id="techNadir"><option value="">Não informado</option><option>Ativada</option><option>Desativada</option></select></div><div><label for="techGimbal">Inclinação do gimbal (°)</label><input id="techGimbal" type="number" min="-90" max="30" step="1" placeholder="Ex.: -72"></div><div><label for="techGsd">GSD (cm/pixel)</label><input id="techGsd" type="number" min="0" step="0.01" placeholder="Ex.: 1.34"></div><div><label for="techCapture">Modo de captura</label><select id="techCapture"><option value="">Não informado</option><option>Foto</option><option>Vídeo</option><option>Manual</option></select></div></div></div>
 <div class="panel"><h2>Resultado 2D — ortomosaico</h2><p class="small">Anexe a imagem final do ortomosaico ou mapa 2D.</p><label class="filebtn">Selecionar imagem 2D <input accept="image/png,image/jpeg" class="hidden" id="orthoFile" type="file"/></label><div class="preview-frame small" id="orthoPreview">Nenhum resultado 2D anexado.</div></div>
 <div class="panel"><h2>Resultado 3D — modelo</h2><p class="small">Importe um modelo GLB ou glTF. Para melhor compatibilidade, prefira GLB. Arquivos MP4 devem ser enviados na seção de vídeo.</p><label class="filebtn">Selecionar modelo 3D (GLB/glTF) <input accept=".glb,.gltf,model/gltf-binary,model/gltf+json" class="hidden" id="model3dFile" type="file"/></label><div class="preview-frame small" id="model3dPreview">Nenhum modelo 3D anexado.</div><div class="small" id="model3dName"></div></div>
 <div class="panel full"><h2>Vídeo do levantamento</h2><p class="small">Importe um vídeo MP4 para assistir nesta página. Para incluir no PDF um link que o cliente consiga abrir, informe também um endereço público do vídeo (por exemplo, Google Drive com acesso liberado ou YouTube).</p><label class="filebtn">Selecionar vídeo (MP4) <input accept="video/mp4,video/webm,video/quicktime,.mp4,.webm,.mov" class="hidden" id="surveyVideoFile" type="file"/></label><div class="preview-frame small" id="surveyVideoPreview">Nenhum vídeo selecionado.</div><div class="small" id="surveyVideoName"></div><label for="surveyVideoUrl">Link público do vídeo para o PDF</label><input id="surveyVideoUrl" type="url" placeholder="https://..."/><p class="small">O link precisa estar acessível ao cliente. O arquivo selecionado localmente não fica automaticamente disponível na internet.</p></div>
@@ -787,8 +787,46 @@ convertKmzBtn.onclick=async()=>{
         flightTime=h?`${h} h ${m} min`:m?`${m} min ${sec} s`:`${sec} s`;
       }
     }
-    const locationPoints=all.filter(n=>norm(n.localName||n.nodeName.split(':').pop())==='point').length;
-    return {plannedPhotos:planned,flightTime,locationPoints};
+    // Litchi exporta os parâmetros de cada waypoint dentro de <description>
+    // (HTML/CDATA), e não em ExtendedData. Ler os campos por waypoint.
+    const placemarks=Array.from(doc.getElementsByTagName('*')).filter(n=>norm(n.localName||n.nodeName.split(':').pop())==='placemark');
+    const waypointRows=placemarks.map(pm=>{
+      const name=Array.from(pm.children||[]).find(c=>norm(c.localName||c.nodeName)==='name')?.textContent||'';
+      const description=Array.from(pm.children||[]).find(c=>norm(c.localName||c.nodeName)==='description')?.textContent||'';
+      const isWaypoint=/^\s*WP\s*\d+\s*$/i.test(name);
+      const aglMatch=description.match(/\bAGL\s*[:=]?\s*(-?\d+(?:[.,]\d+)?)\s*m\b/i);
+      const gimbalMatch=description.match(/inclina[cç][aã]o\s+do\s+gimbal\s*[:=]?\s*(-?\d+(?:[.,]\d+)?)\s*°/i);
+      const photoMatch=description.match(/(?:photo(?:graph)?|fotografia|captura)\s*[:=]?\s*(yes|true|1|sim|foto)/i);
+      return {isWaypoint,agl:aglMatch?Number(aglMatch[1].replace(',','.')):null,gimbal:gimbalMatch?Number(gimbalMatch[1].replace(',','.')):null,photo:!!photoMatch};
+    }).filter(x=>x.isWaypoint);
+    const median=arr=>{const a=arr.filter(Number.isFinite).sort((x,y)=>x-y);if(!a.length)return null;const m=Math.floor(a.length/2);return a.length%2?a[m]:(a[m-1]+a[m])/2;};
+    const altitudeAGL=median(waypointRows.map(x=>x.agl));
+    const gimbalAngle=median(waypointRows.map(x=>x.gimbal));
+    const waypointCount=waypointRows.length;
+    const locationPoints=waypointCount||all.filter(n=>norm(n.localName||n.nodeName.split(':').pop())==='point').length;
+    // Calcula a extensão da rota a partir do LineString do Litchi, sem tratar
+    // os waypoints como um polígono de área.
+    const coordNodes=all.filter(n=>norm(n.localName||n.nodeName.split(':').pop())==='coordinates');
+    let routeDistanceM=0;
+    const haversine=(a,b)=>{const R=6371008.8,r=Math.PI/180,d1=(b.lat-a.lat)*r,d2=(b.lng-a.lng)*r,q=Math.sin(d1/2)**2+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin(d2/2)**2;return 2*R*Math.asin(Math.sqrt(q));};
+    for(const node of coordNodes){
+      const parentName=norm(node.parentNode?.localName||'');
+      if(parentName!=='linestring')continue;
+      const coords=String(node.textContent||'').trim().split(/[\s;]+/).map(t=>{const v=t.split(',');return v.length>=2?{lng:Number(v[0]),lat:Number(v[1])}:null;}).filter(p=>p&&Number.isFinite(p.lat)&&Number.isFinite(p.lng));
+      if(coords.length>1){for(let i=1;i<coords.length;i++)routeDistanceM+=haversine(coords[i-1],coords[i]);break;}
+    }
+    // O Tour gx:duration do Litchi representa animação da simulação, não o
+    // tempo real de voo. A duração exibida é estimada pela rota e velocidade
+    // atualmente configurada no planejamento; não é apresentada como tempo gravado.
+    let estimatedFlightTime=null;
+    if(routeDistanceM>0){
+      const speedInput=document.getElementById('flightSpeed');
+      const speed=Number(speedInput?.value)||3;
+      const seconds=Math.round(routeDistanceM/speed);
+      const h=Math.floor(seconds/3600),m=Math.floor((seconds%3600)/60),sec=seconds%60;
+      estimatedFlightTime=h?`${h} h ${m} min`:m?`${m} min ${sec} s`:`${sec} s`;
+    }
+    return {plannedPhotos:planned,flightTime:flightTime||estimatedFlightTime,flightTimeIsEstimate:!flightTime&&!!estimatedFlightTime,locationPoints,waypointCount,altitudeAGL,gimbalAngle,routeDistanceM};
   }
   function parseKml(xml){
     const doc=new DOMParser().parseFromString(xml,'application/xml');
@@ -861,7 +899,17 @@ convertKmzBtn.onclick=async()=>{
       el('surveyPerimeterValue').textContent=fmt(P,2)+' m';
       el('surveyCenterValue').textContent=fmt(center.lat,6)+', '+fmt(center.lng,6);
       if(el('surveyLocationPoints'))el('surveyLocationPoints').textContent=String(importedKmlMeta.locationPoints??0);
-      if(el('surveyFlightTime'))el('surveyFlightTime').textContent=importedKmlMeta.flightTime||'Não informado';
+      if(el('surveyFlightTime'))el('surveyFlightTime').textContent=importedKmlMeta.flightTime?(importedKmlMeta.flightTimeIsEstimate?'≈ ':'')+importedKmlMeta.flightTime:'Não consta no KML';
+      // Preenche os parâmetros técnicos que o KML realmente contém.
+      if(importedKmlMeta.altitudeAGL!==null&&el('techAltitude'))el('techAltitude').value=fmt(importedKmlMeta.altitudeAGL,1);
+      if(importedKmlMeta.gimbalAngle!==null&&el('techGimbal'))el('techGimbal').value=fmt(importedKmlMeta.gimbalAngle,1);
+      // O KML Litchi não declara modo 2D/3D, passagens, GSD ou disparo da câmera;
+      // esses campos ficam como não informados em vez de receber valores inventados.
+      if(el('techMode'))el('techMode').value='';
+      if(el('techOblique'))el('techOblique').value='';
+      if(el('techNadir'))el('techNadir').value='';
+      if(el('techGsd'))el('techGsd').value='';
+      if(el('techCapture'))el('techCapture').value='';
       updatePhotoMetrics();
       if(el('clientArea'))el('clientArea').value=areaLabel;
       const importedName=file.name.replace(/\.kml$/i,'');
@@ -879,7 +927,7 @@ convertKmzBtn.onclick=async()=>{
       if(typeof map!=='undefined'&&map&&p.length){map.invalidateSize();map.fitBounds(L.latLngBounds(p.map(x=>[x.lat,x.lng])).pad(0.12),{animate:false});}
       // Registra os dados geométricos completos para o relatório e para consultas futuras na sessão.
       window.wbAeroImportedSurvey={fileName:file.name,kmlFile:chosen.name,vertices:p,areaM2:A,areaHa:A/10000,perimeterM:P,center,sourceKind:chosen.kind,sideLengths:p.map((point,i)=>({from:i+1,to:(i+1)%p.length+1,meters:dist(point,p[(i+1)%p.length])})),importedAt:new Date().toISOString()};
-      message('Importação concluída: '+p.length+' vértices. Área, hectares, perímetro, coordenadas e centro atualizados. Fotos previstas e tempo de voo só são preenchidos automaticamente se estiverem gravados como metadados no KML.',true);
+      message('Importação concluída: '+p.length+' coordenadas. '+(importedKmlMeta.altitudeAGL!==null?'Altitude AGL '+fmt(importedKmlMeta.altitudeAGL,1)+' m. ':'')+(importedKmlMeta.gimbalAngle!==null?'Gimbal '+fmt(importedKmlMeta.gimbalAngle,1)+'°. ':'')+(importedKmlMeta.flightTime?'Tempo '+(importedKmlMeta.flightTimeIsEstimate?'estimado: ':'registrado: ')+importedKmlMeta.flightTime+'. ':'')+'Os campos não registrados no KML permanecem como não informados.',true);
     }catch(err){reset();window.wbAeroImportedSurvey=null;message('Erro ao importar: '+(err&&err.message?err.message:String(err)),false);}
     finally{input.value='';}
   });
