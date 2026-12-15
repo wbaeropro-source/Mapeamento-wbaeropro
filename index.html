@@ -252,10 +252,9 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:#25a9d0;box-sh
   <h2>Importar levantamento KMZ / KML</h2>
   <p class="small">Importe um KMZ ou KML de qualquer programa compatível. O WB Aero Pro extrai os dados automaticamente, calcula as medidas e preenche o relatório.</p>
   <div class="actions">
-    <label class="filebtn">IMPORTAR E PROCESSAR KMZ / KML
-      <input id="processingSurveyFile" class="hidden" type="file" accept=".kmz,.kml,application/vnd.google-earth.kmz,application/vnd.google-earth.kml+xml"/>
-    </label>
-    <button class="secondary" id="exportSurveyKml" type="button" disabled>EXPORTAR KML</button>
+    <button class="filebtn" id="importSurveyBtn" type="button">IMPORTAR E PROCESSAR KMZ / KML</button>
+    <input id="processingSurveyFile" class="hidden" type="file" accept=".kmz,.kml,application/vnd.google-earth.kmz,application/vnd.google-earth.kml+xml"/>
+
   </div>
   <div class="stats" style="grid-template-columns:repeat(2,minmax(0,1fr));margin-top:12px">
     <div class="stat"><b id="surveyVertexCount">—</b><span>Vértices encontrados</span></div>
@@ -686,6 +685,8 @@ convertKmzBtn.onclick=async()=>{
 (function(){
   const input=document.getElementById('processingSurveyFile');
   if(!input)return;
+  const importButton=document.getElementById('importSurveyBtn');
+  if(importButton)importButton.addEventListener('click',()=>input.click());
   const status=document.getElementById('processingSurveyStatus');
   const el=id=>document.getElementById(id);
   const fmt=(n,d=2)=>Number(n).toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d});
@@ -782,7 +783,7 @@ convertKmzBtn.onclick=async()=>{
         if(result.points.length>=3&&(!chosen||result.points.length>chosen.points.length))chosen={...result,name:item.name,xml:item.text};
       }
       if(!chosen)throw new Error('Não encontrei pelo menos três coordenadas de vértices no arquivo.');
-      const p=chosen.points,A=areaM2(p),P=perimeter(p);window.wbAeroImportedKmlText=chosen.xml;window.wbAeroImportedKmlName=chosen.name;window.wbAeroImportedWasKmz=ext==='kmz';const exportBtn=document.getElementById('exportSurveyKml');if(exportBtn)exportBtn.disabled=false;
+      const p=chosen.points,A=areaM2(p),P=perimeter(p);window.wbAeroImportedKmlText=chosen.xml;window.wbAeroImportedKmlName=chosen.name;window.wbAeroImportedWasKmz=ext==='kmz';
       const center={lat:p.reduce((s,x)=>s+x.lat,0)/p.length,lng:p.reduce((s,x)=>s+x.lng,0)/p.length};
       const areaLabel=fmt(A/10000,4)+' ha ('+fmt(A,2)+' m²)';
       el('surveyVertexCount').textContent=String(p.length);
@@ -803,30 +804,4 @@ convertKmzBtn.onclick=async()=>{
     finally{input.value='';}
   });
 })();
-// Exportação independente do KML extraído ou reconstruído a partir dos vértices importados.
-(function(){
-  const byId=id=>document.getElementById(id);
-  function download(text,name,type){
-    const blob=new Blob([text],{type}),url=URL.createObjectURL(blob),a=document.createElement('a');
-    a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();
-    setTimeout(()=>URL.revokeObjectURL(url),1500);
-  }
-  function generatedKml(){
-    const data=window.wbAeroImportedSurvey;
-    if(!data||!data.vertices||data.vertices.length<3)throw new Error('Importe primeiro um KMZ ou KML com pelo menos três coordenadas.');
-    const coords=data.vertices.map(p=>`${p.lng},${p.lat},0`);
-    coords.push(coords[0]);
-    const name=(data.fileName||'levantamento').replace(/\.(kmz|kml)$/i,'').replace(/[<>&"]/g,'');
-    return `<?xml version="1.0" encoding="UTF-8"?>\n<kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>${name}</name><Placemark><name>Limite do terreno</name><Polygon><outerBoundaryIs><LinearRing><coordinates>${coords.join(' ')}</coordinates></LinearRing></outerBoundaryIs></Polygon></Placemark></Document></kml>`;
-  }
-  byId('exportSurveyKml')?.addEventListener('click',()=>{
-    try{
-      const text=window.wbAeroImportedKmlText||generatedKml();
-      const name=(window.wbAeroImportedKmlName||window.wbAeroImportedSurvey?.fileName||'levantamento.kml').replace(/\.kmz$/i,'.kml');
-      download(text,name.toLowerCase().endsWith('.kml')?name:name+'.kml','application/vnd.google-earth.kml+xml;charset=utf-8');
-    }catch(e){alert(e.message);}
-  });
-
-})();
-
 </script></body></html>
