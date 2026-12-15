@@ -264,7 +264,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:#25a9d0;box-sh
   </div>
   <p class="small" id="processingSurveyStatus" role="status" aria-live="polite" style="margin-top:10px">Nenhum arquivo importado.</p>
 </div>
-<div class="panel" style="margin-top:12px"><h2>Fotografias aéreas</h2><p class="small">Selecione as fotos do levantamento para conferir quantidade e GPS.</p><label class="filebtn">Selecionar fotografias <input accept="image/jpeg,image/tiff,.jpg,.jpeg,.tif,.tiff" class="hidden" id="photos" multiple="" type="file"/></label><div class="stats" style="grid-template-columns:repeat(2,minmax(0,1fr))"><div class="stat"><b id="photoCount">0</b><span>Fotos registradas / importadas</span></div><div class="stat"><b id="gpsCount">0</b><span>Com GPS EXIF</span></div><div class="stat"><b id="plannedPhotoCount">—</b><span>Fotos previstas na programação</span></div><div class="stat"><b id="photoDifference">—</b><span>Diferença (previstas − registradas)</span></div></div><div class="small" id="photoStatus" style="margin:8px 0">Nenhuma fotografia selecionada.</div><div class="photo-list" id="photoList"></div><div class="actions"><button class="secondary" id="photoReport">Baixar relatório CSV</button></div></div><div class="panel" style="margin-top:12px"><h2>Entrega ao cliente</h2><p class="small">Preencha os dados do cliente e gere o relatório em PDF.</p><div class="actions"><button id="openDelivery">ABRIR ENTREGA AO CLIENTE</button></div></div><section class="client-page delivery-section" id="clientPage">
+<div class="panel" style="margin-top:12px"><h2>Fotografias aéreas</h2><p class="small">Selecione as fotos do levantamento para conferir quantidade e GPS.</p><label class="filebtn">Selecionar fotografias <input accept="image/jpeg,image/tiff,.jpg,.jpeg,.tif,.tiff" class="hidden" id="photos" multiple="" type="file"/></label><div class="stats" style="grid-template-columns:repeat(2,minmax(0,1fr))"><div class="stat"><b id="photoCount">0</b><span>Fotos registradas / importadas</span></div><div class="stat"><b id="gpsCount">0</b><span>Com GPS EXIF</span></div></div><div class="small" id="photoStatus" style="margin:8px 0">Nenhuma fotografia selecionada.</div><div class="photo-list" id="photoList"></div><div class="actions"><button class="secondary" id="photoReport">Baixar relatório CSV</button></div></div><div class="panel" style="margin-top:12px"><h2>Entrega ao cliente</h2><p class="small">Preencha os dados do cliente e gere o relatório em PDF.</p><div class="actions"><button id="openDelivery">ABRIR ENTREGA AO CLIENTE</button></div></div><section class="client-page delivery-section" id="clientPage">
 <div class="panel"><h2>Entrega profissional ao cliente</h2><p class="small">Preencha os dados do serviço e anexe os resultados que deseja incluir no PDF.</p><div class="notice">Anexe os resultados já processados. O WB Aero Pro organiza os arquivos e gera o relatório; não cria ortomosaicos nem modelos 3D.</div></div>
 <div class="client-grid">
 <div class="panel"><h2>Identificação do cliente</h2><label>Nome do cliente</label><input id="clientName" placeholder="Nome do proprietário / cliente"/><label>Nome da propriedade</label><input id="propertyName" placeholder="Fazenda, sítio, imóvel..."/><label>Localização</label><input id="propertyLocation" placeholder="Cidade / estado ou endereço"><label>Responsável pelo serviço</label><input id="serviceAuthor" placeholder="Nome / WB Aero Pro"/><label>Data do levantamento</label><input id="serviceDate" type="date"/></input></div>
@@ -748,19 +748,46 @@ convertKmzBtn.onclick=async()=>{
   function extractKmlMetadata(xml){
     const doc=new DOMParser().parseFromString(xml,'application/xml');
     const all=Array.from(doc.getElementsByTagName('*'));
+    const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,'');
     const entries=[];
     for(const node of all){
-      const key=(node.getAttribute?.('name')||node.localName||node.nodeName.split(':').pop()||'').toLowerCase().replace(/[^a-z0-9]/g,'');
+      const local=node.localName||node.nodeName.split(':').pop();
+      const key=norm(node.getAttribute?.('name')||local);
       const value=(node.textContent||'').trim();
       if(key&&value)entries.push([key,value]);
+      // ExtendedData pode guardar o nome no atributo name e o valor no elemento filho <value>.
+      if(node.hasAttribute?.('name')){
+        const val=Array.from(node.children||[]).find(c=>norm(c.localName)==='value');
+        if(val?.textContent?.trim())entries.push([norm(node.getAttribute('name')),val.textContent.trim()]);
+      }
     }
-    const find=(keys)=>{for(const [k,v] of entries)if(keys.some(x=>k.includes(x))){const n=Number(v.replace(',','.'));if(Number.isFinite(n)&&n>=0)return n;}return null;};
-    const planned=find(['photocount','plannedphotos','photosplanned','totalphotos','numphotos','quantidadefotos','fotosprevistas','capturas']);
-    const timeNode=all.find(n=>/^(when)$/i.test(n.localName||n.nodeName.split(':').pop()||''));
-    const times=Array.from(doc.getElementsByTagName('*')).filter(n=>/^(when)$/i.test(n.localName||n.nodeName.split(':').pop()||'')).map(n=>Date.parse((n.textContent||'').trim())).filter(Number.isFinite);
+    const findNumber=keys=>{
+      for(const [k,v] of entries){if(!keys.some(x=>k.includes(x)))continue;
+        const match=String(v).replace(',','.').match(/-?\d+(?:\.\d+)?/);if(match){const n=Number(match[0]);if(Number.isFinite(n)&&n>=0)return n;}}
+      return null;
+    };
+    const planned=findNumber(['photocount','plannedphotos','photosplanned','totalphotos','numphotos','quantidadefotos','fotosprevistas','capturas','imagecount','numberofphotos']);
+    // KML de missões pode registrar o tempo em gx:Track (<when>), TimeStamp,
+    // TimeSpan (begin/end) ou campos de início/fim em ExtendedData.
+    const parseDate=v=>{const t=Date.parse(String(v||'').trim());return Number.isFinite(t)?t:null;};
+    const times=[];
+    for(const node of all){
+      const local=norm(node.localName||node.nodeName.split(':').pop());
+      if(local==='when'||local==='begin'||local==='end'||local==='timestamp'||local==='starttime'||local==='endtime'||local==='flightstart'||local==='flightend'){
+        const t=parseDate(node.textContent);if(t!==null)times.push(t);
+      }
+    }
+    // Alguns exportadores guardam início/fim como atributos de Data/SimpleData.
+    for(const [k,v] of entries){if(/^(start|begin|flightstart|starttime|end|finish|flightend|endtime)$/.test(k)){const t=parseDate(v);if(t!==null)times.push(t);}}
     let flightTime=null;
-    if(times.length>=2){const seconds=Math.max(...times)-Math.min(...times);if(seconds>0){const m=Math.round(seconds/60000);flightTime=m>=60?`${Math.floor(m/60)} h ${m%60} min`:`${m} min`;}}
-    const locationPoints=Array.from(doc.getElementsByTagName('*')).filter(n=>/^(Point)$/i.test(n.localName||n.nodeName.split(':').pop()||'')).length;
+    if(times.length>=2){
+      const seconds=(Math.max(...times)-Math.min(...times))/1000;
+      if(seconds>0&&seconds<48*3600){
+        const total=Math.round(seconds),h=Math.floor(total/3600),m=Math.floor((total%3600)/60),sec=total%60;
+        flightTime=h?`${h} h ${m} min`:m?`${m} min ${sec} s`:`${sec} s`;
+      }
+    }
+    const locationPoints=all.filter(n=>norm(n.localName||n.nodeName.split(':').pop())==='point').length;
     return {plannedPhotos:planned,flightTime,locationPoints};
   }
   function parseKml(xml){
