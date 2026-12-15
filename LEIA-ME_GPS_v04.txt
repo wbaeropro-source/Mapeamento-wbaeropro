@@ -1,0 +1,23 @@
+WB AERO PRO 0.4 — GPS AO VIVO E MAPA DE SATÉLITE
+
+O que mudou:
+- O mapa abre em imagem de satélite por padrão.
+- O botão MINHA LOCALIZAÇÃO inicia o acompanhamento contínuo do GPS.
+- Ao receber a primeira posição, centraliza o mapa no usuário em zoom 19.
+- Mostra latitude, longitude e precisão estimada pelo aparelho.
+- Desenha um círculo de precisão em torno da posição.
+- Permite parar o acompanhamento pelo mesmo botão.
+- Inclui escala métrica no mapa.
+
+REQUISITO OBRIGATÓRIO:
+A Geolocation API do navegador exige contexto seguro: HTTPS ou localhost. Abrir index.html pelo gerenciador de arquivos Android (content://) não é um endereço HTTPS e pode bloquear o GPS. Esta versão ainda precisa ser publicada em um endereço HTTPS para o uso no Motorola pela internet.
+
+NO MOTOROLA EDGE 50:
+1. Ative Configurações > Localização.
+2. Em Configurações > Apps > Chrome > Permissões > Localização, permita durante o uso e habilite localização precisa.
+3. Abra o endereço HTTPS do aplicativo no Chrome.
+4. Toque em MINHA LOCALIZAÇÃO e aceite a permissão.
+5. Aguarde o primeiro posicionamento; em área aberta o sinal tende a melhorar.
+
+IMPORTANTE:
+O GPS do telefone é adequado para navegação aproximada e reconhecimento do local, mas não garante precisão topográfica ou centimétrica. A qualidade da imagem depende da disponibilidade e resolução das imagens do provedor de satélite. Os mapas online exigem internet.

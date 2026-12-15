@@ -1,0 +1,35 @@
+WB AERO PRO — PACOTE DE TESTE 0.3.1
+
+IMPORTANTE SOBRE O GPS
+O rastreamento em tempo real usa a API de geolocalização do navegador. Por segurança, Android/Chrome exige contexto seguro: HTTPS válido ou localhost. Abrir o arquivo pelo gerenciador de arquivos (endereço content://) não atende a esse requisito e pode bloquear o GPS. Nenhum ZIP consegue remover essa exigência do Android.
+
+NO WINDOWS 11 (TESTE LOCAL)
+1. Extraia a pasta do ZIP.
+2. Instale Python 3, se ainda não estiver instalado.
+3. Entre na pasta aplicativo_web.
+4. Execute INICIAR_SERVIDOR_LOCAL_WINDOWS.bat.
+5. Abra http://localhost:8000 no Chrome ou Edge. Localhost é tratado como contexto seguro para teste do GPS no próprio notebook.
+
+NO MOTOROLA EDGE 50
+Para GPS ao vivo no celular, publique o conteúdo da pasta aplicativo_web em um serviço HTTPS. Depois abra o endereço https://... no Chrome, autorize a localização precisa e escolha “Instalar aplicativo” no menu do Chrome. Não abra index.html diretamente pelo gerenciador de arquivos.
+
+PERMISSÕES ANDROID
+Configurações > Aplicativos > Chrome > Permissões > Localização > Permitir durante o uso. Ative “Localização precisa” e também o serviço Localização do Android.
+
+O QUE ESTA VERSÃO FAZ
+- Mapa de ruas e imagem de satélite pela internet.
+- Marcação manual de pontos e cálculo aproximado de área/perímetro.
+- Exportação KML, CSV e JSON de projeto.
+- Inventário e leitura de EXIF de até 1.000 fotos selecionadas.
+- GPS contínuo enquanto a página estiver aberta e o usuário mantiver o recurso ativo.
+- Tratamento de erro de permissão: ao negar o acesso, o botão volta ao estado inicial e mostra instruções.
+
+LIMITAÇÕES QUE NÃO DEVEM SER CONFUNDIDAS
+- Esta versão NÃO processa fotos em ortomosaico e NÃO gera nuvem de pontos/DEM.
+- Não gera missão DJI WPML nem envia comandos ao drone. KML é para dados geográficos, não uma missão de voo DJI.
+- O GPS do telefone não é equipamento RTK e a precisão indicada é estimativa do aparelho.
+- O processamento de 1.000 fotos precisa de um computador com memória, armazenamento e GPU/CPU adequados; não é executado neste protótipo.
+- Mapas e leitor EXIF dependem de bibliotecas/serviços externos e internet no primeiro carregamento.
+
+SEGURANÇA
+Não use áreas ou coordenadas desta versão como levantamento cadastral, topográfico ou certificação de limites sem validação independente. Teste primeiro em local conhecido e em condições seguras.
