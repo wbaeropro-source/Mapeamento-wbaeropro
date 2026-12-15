@@ -3,7 +3,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8"/><meta content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" name="viewport"/>
-<meta content="#102b46" name="theme-color"/><meta content="WB Aero Pro - planejamento e levantamento de terrenos" name="description"/>
+<meta content="#102b46" name="theme-color"/><meta content="WB Aero Pro - processamento de imagens aéreas e geração de relatórios" name="description"/>
 <link href="manifest.webmanifest" rel="manifest"/><link href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" rel="stylesheet"/>
 <title>WB Aero Pro</title>
 <style>
@@ -250,13 +250,12 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:#25a9d0;box-sh
 </div><section class="procedure-page hidden-page" id="procedurePage"><div class="page-heading"><button class="secondary back-button" id="procedureHome">← INÍCIO</button><button class="secondary back-button" id="procedureMapping" type="button" style="display:none" aria-hidden="true" tabindex="-1">MAPEAMENTO</button><div><h1>PROCESSAMENTO DE IMAGENS</h1><p>Confira o levantamento, organize as fotos e gere o PDF de entrega.</p></div></div>
 <div class="panel" id="surveyImportPanel" style="margin-top:12px">
   <h2>Importar levantamento KMZ / KML</h2>
-  <p class="small">Importe seu KMZ ou KML para calcular automaticamente as medidas do terreno.</p>
+  <p class="small">Importe um KMZ ou KML de qualquer programa compatível. O WB Aero Pro extrai os dados automaticamente, calcula as medidas e preenche o relatório.</p>
   <div class="actions">
-    <label class="filebtn">IMPORTAR KMZ / KML
+    <label class="filebtn">IMPORTAR E PROCESSAR KMZ / KML
       <input id="processingSurveyFile" class="hidden" type="file" accept=".kmz,.kml,application/vnd.google-earth.kmz,application/vnd.google-earth.kml+xml"/>
     </label>
     <button class="secondary" id="exportSurveyKml" type="button" disabled>EXPORTAR KML</button>
-    <button class="secondary" id="convertSurveyKmz" type="button" disabled>CONVERTER KMZ PARA KML</button>
   </div>
   <div class="stats" style="grid-template-columns:repeat(2,minmax(0,1fr));margin-top:12px">
     <div class="stat"><b id="surveyVertexCount">—</b><span>Vértices encontrados</span></div>
@@ -783,7 +782,7 @@ convertKmzBtn.onclick=async()=>{
         if(result.points.length>=3&&(!chosen||result.points.length>chosen.points.length))chosen={...result,name:item.name,xml:item.text};
       }
       if(!chosen)throw new Error('Não encontrei pelo menos três coordenadas de vértices no arquivo.');
-      const p=chosen.points,A=areaM2(p),P=perimeter(p);window.wbAeroImportedKmlText=chosen.xml;window.wbAeroImportedKmlName=chosen.name;window.wbAeroImportedWasKmz=ext==='kmz';const exportBtn=document.getElementById('exportSurveyKml');const convertBtn=document.getElementById('convertSurveyKmz');if(exportBtn)exportBtn.disabled=false;if(convertBtn)convertBtn.disabled=ext!=='kmz';
+      const p=chosen.points,A=areaM2(p),P=perimeter(p);window.wbAeroImportedKmlText=chosen.xml;window.wbAeroImportedKmlName=chosen.name;window.wbAeroImportedWasKmz=ext==='kmz';const exportBtn=document.getElementById('exportSurveyKml');if(exportBtn)exportBtn.disabled=false;
       const center={lat:p.reduce((s,x)=>s+x.lat,0)/p.length,lng:p.reduce((s,x)=>s+x.lng,0)/p.length};
       const areaLabel=fmt(A/10000,4)+' ha ('+fmt(A,2)+' m²)';
       el('surveyVertexCount').textContent=String(p.length);
@@ -804,7 +803,7 @@ convertKmzBtn.onclick=async()=>{
     finally{input.value='';}
   });
 })();
-// Exportação do KML original extraído do KMZ e conversão KMZ -> KML.
+// Exportação independente do KML extraído ou reconstruído a partir dos vértices importados.
 (function(){
   const byId=id=>document.getElementById(id);
   function download(text,name,type){
@@ -827,13 +826,7 @@ convertKmzBtn.onclick=async()=>{
       download(text,name.toLowerCase().endsWith('.kml')?name:name+'.kml','application/vnd.google-earth.kml+xml;charset=utf-8');
     }catch(e){alert(e.message);}
   });
-  byId('convertSurveyKmz')?.addEventListener('click',()=>{
-    try{
-      if(!window.wbAeroImportedWasKmz||!window.wbAeroImportedKmlText)throw new Error('Importe primeiro um arquivo KMZ para converter.');
-      const name=(window.wbAeroImportedKmlName||'doc.kml').split('/').pop().replace(/\.kmz$/i,'');
-      download(window.wbAeroImportedKmlText,name.toLowerCase().endsWith('.kml')?name:name+'.kml','application/vnd.google-earth.kml+xml;charset=utf-8');
-    }catch(e){alert(e.message);}
-  });
+
 })();
 
 </script></body></html>
