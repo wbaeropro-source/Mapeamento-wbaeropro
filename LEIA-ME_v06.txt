@@ -1,0 +1,16 @@
+WB AERO PRO v0.6 — LOGO E CONFIGURAÇÕES DE VOO
+
+Conteúdo:
+- index.html: aplicativo web
+- logo-wb-aero-pro.png: logo original fornecida pelo usuário
+- sw.js e manifest.webmanifest: suporte PWA já existente
+
+Novidades:
+- Logo WB Aero Pro no cabeçalho e no relatório PDF.
+- Perfis iniciais para terreno rural até 1 ha, 1–3 ha, casa, prédio/galpão e inspeção.
+- Campos editáveis para altura planejada, velocidade, sobreposição frontal/lateral, rotação, gimbal, intervalo de fotos e captura inicial.
+- Exportação de configurações em JSON.
+
+IMPORTANTE: os perfis são pontos de partida editáveis, não parâmetros certificados. A altura deve ser escolhida considerando obstáculos, relevo, regras locais, vento e segurança. O aplicativo não controla o DJI Mini 5 Pro, não inicia voo automático e não aciona a câmera. O JSON não é uma missão DJI/WPML. Confirme compatibilidade e execução no DJI Fly ou software de missão oficialmente compatível antes de qualquer voo.
+
+Para usar: extraia o ZIP mantendo todos os arquivos na mesma pasta. Abra via servidor local/HTTPS para o GPS funcionar.

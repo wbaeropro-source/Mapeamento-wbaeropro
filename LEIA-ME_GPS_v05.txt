@@ -1,0 +1,25 @@
+WB AERO PRO v0.5 - GPS, MODELOS DE MEDIÇÃO E RELATÓRIO PDF
+
+ALTERAÇÕES
+- Camada de satélite configurada com zoom nativo máximo 18 e ampliação visual até 20 para reduzir falhas de tiles em níveis sem cobertura.
+- Alternância entre mapa e satélite preserva o centro e o zoom e não reinicia o rastreamento GPS.
+- A última posição GPS válida permanece indicada no status caso uma atualização falhe.
+- Modelos rápidos: terreno retangular, quadrado, casa/residência, prédio/galpão, terreno irregular e área circular.
+- Relatório PDF gerado no próprio navegador com identificação do projeto, tipo de levantamento, área, perímetro, esquema do contorno e tabela de coordenadas.
+
+COMO USAR OS MODELOS
+1. Escolha o modelo.
+2. Para retângulo, quadrado, casa ou prédio, toque nos quatro cantos externos do contorno no mapa.
+3. Para terreno irregular, toque em cada vértice e depois toque em "Marcar pontos" para concluir.
+4. Para área circular, toque no centro e depois em um ponto da borda para definir o raio.
+5. Confira os pontos e gere o relatório PDF.
+
+LOGO
+O pacote atual não continha o arquivo original da logo aprovada. Para preservar a arte exatamente como foi enviada, coloque o arquivo PNG original com o nome logo-wb-aero-pro.png na mesma pasta do index.html. Não foi criada uma logo substituta.
+
+OBSERVAÇÕES TÉCNICAS
+- As medidas são estimativas calculadas a partir dos pontos marcados no mapa/GPS.
+- Precisão depende do aparelho, recepção GNSS, imagens disponíveis e identificação correta dos limites.
+- Não substitui levantamento topográfico, georreferenciamento certificado ou validação profissional quando exigidos.
+- O GPS exige HTTPS e permissão de localização precisa.
+- As imagens de satélite dependem da disponibilidade do serviço Esri na região e no nível de zoom. A configuração maxNativeZoom evita solicitar níveis nativos acima de 18.
