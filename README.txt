@@ -1,5 +1,3 @@
-WB AERO PRO — PROCESSAMENTO DE IMAGENS E RESULTADOS
+WB AERO PRO — VERSÃO COM MENU EM ESTILO APLICATIVO
 
-Envie index.html e logo_wb_aeropro.png para a raiz do repositório GitHub.
-
-Esta versão importa KMZ/KML, extrai os elementos e coordenadas disponíveis, calcula área/perímetro de polígonos e apresenta relatório imprimível em PDF. A importação não processa fotos brutas nem cria ortomosaico; apresenta os dados geográficos contidos no KMZ/KML. Para mostrar ortomosaicos ou imagens, eles precisam estar incluídos/exportados separadamente e a integração específica deverá ser implementada.
+Envie index.html e logo_wb_aeropro.png para a raiz do repositório GitHub. A tela inicial apresenta dois acessos: Processamento de imagens e Resultados e relatórios. O botão Início retorna ao menu. O fluxo técnico lê dados KMZ/KML; não executa fotogrametria de imagens brutas.
