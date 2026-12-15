@@ -110,7 +110,7 @@ input,select{width:100%;border:1px solid #d5e1e9;border-radius:10px;padding:11px
 <div class="small" id="accuracyNotice" style="margin-top:8px">A grade, GSD, área e quantidade de fotos são estimativas de planejamento, não uma medição certificada. O GPS comum do drone/celular pode deslocar o mapa em metros. Para precisão absoluta profissional, levante GCPs e checkpoints com GNSS RTK ou estação total e valide o relatório de qualidade no software fotogramétrico.</div>
 
 <div class="stats"><div class="stat"><b id="areaM2">0,00 m²</b><span>Área marcada</span></div><div class="stat"><b id="areaHa">0,0000 ha</b><span>Área em hectares</span></div><div class="stat"><b id="perimeter">0,00 m</b><span>Perímetro total</span></div><div class="stat"><b id="count">0</b><span>Pontos marcados</span></div></div><div class="panel" style="margin-top:10px"><h2>Medidas dos lados</h2><div id="sideMeasurements" class="small">Marque pelo menos dois pontos para calcular as distâncias em metros.</div></div><div class="stats" style="grid-template-columns:repeat(2,minmax(0,1fr))"><div class="stat"><b id="gridLines">—</b><span>Faixas previstas</span></div><div class="stat"><b id="gridPhotos">—</b><span>Fotos estimadas</span></div><div class="stat"><b id="gridTime">—</b><span>Tempo estimado</span></div><div class="stat"><b id="gridInterval">—</b><span>Intervalo de captura calculado</span></div></div>
-<div class="panel" style="margin-top:12px"><h2>Exportar levantamento</h2><div class="actions"><label class="filebtn secondary">Importar KML / KMZ <input accept=".kml,.kmz,application/vnd.google-earth.kml+xml,application/vnd.google-earth.kmz,application/xml,text/xml" class="hidden" id="djiKmzInput" type="file"/></label><button id="convertDjiKmz">BAIXAR KMZ DJI (WPML)</button><button id="kml" class="hidden" type="button" aria-hidden="true" tabindex="-1">Exportação interna</button><button class="secondary" id="json">Salvar projeto JSON</button><button class="secondary" id="csv">Exportar pontos CSV</button><button id="pdfReport">Gerar relatório PDF</button><label class="filebtn secondary">Abrir projeto JSON <input accept=".json,application/json" class="hidden" id="openProject" type="file"/></label></div><p class="small" id="kmzStatus">Importe primeiro o KMZ de missão DJI/WPML de referência. Depois marque ou ajuste o terreno, gere a grade e clique em BAIXAR KMZ DJI (WPML). O arquivo exportado substitui os waypoints da missão-modelo mantendo a configuração DJI de referência. Valide no DJI Fly antes de voar.</p></div>
+<div class="panel" style="margin-top:12px"><h2>Exportar levantamento</h2><div class="actions"><label class="filebtn secondary">Importar KMZ ORIGINAL DO DJI FLY <input accept=".kmz,application/vnd.google-earth.kmz" class="hidden" id="djiKmzInput" type="file"/></label><button id="convertDjiKmz">BAIXAR KMZ DJI (WPML)</button><button id="kml" class="hidden" type="button" aria-hidden="true" tabindex="-1">Exportação interna</button><button class="secondary" id="json">Salvar projeto JSON</button><button class="secondary" id="csv">Exportar pontos CSV</button><button id="pdfReport">Gerar relatório PDF</button><label class="filebtn secondary">Abrir projeto JSON <input accept=".json,application/json" class="hidden" id="openProject" type="file"/></label></div><div style="margin-top:10px"><label for="targetMissionName">Nome EXATO do arquivo KMZ que já existe na pasta da missão do DJI Fly</label><input id="targetMissionName" type="text" placeholder="Ex.: 33D18023-F5EE-43C6-94E7-2CC8A4B5286D.kmz" autocomplete="off" spellcheck="false" style="width:100%"/><p class="small">O arquivo exportado usará este nome para substituir a missão selecionada. Não use o nome de outro voo.</p></div><p class="small" id="kmzStatus">Importe primeiro o KMZ de missão DJI/WPML de referência. Depois marque ou ajuste o terreno, gere a grade e clique em BAIXAR KMZ DJI (WPML). O arquivo exportado substitui os waypoints da missão-modelo mantendo a configuração DJI de referência. Valide no DJI Fly antes de voar.</p></div>
 </section><aside>
 
 </aside></div><div class="panel mapping-bottom-nav" style="margin-top:16px">
@@ -309,6 +309,7 @@ document.getElementById('serviceDate').value=new Date().toLocaleDateString('en-C
 // Importação e conversão experimental de KMZ DJI (WPML).
 let importedDjiKmz=null, importedDjiTemplate=null, importedDjiWaylines=null;
 const kmzInput=document.getElementById('djiKmzInput'), kmzStatus=document.getElementById('kmzStatus'), convertKmzBtn=document.getElementById('convertDjiKmz');
+document.getElementById('targetMissionName').addEventListener('input',e=>{e.target.dataset.edited='1';});
 function xmlText(doc, tag, value){const el=doc.getElementsByTagNameNS('http://www.uav.com/wpmz/1.0.2',tag)[0];if(el)el.textContent=String(value);}
 function wpmlEl(doc,tag){return doc.getElementsByTagNameNS('http://www.uav.com/wpmz/1.0.2',tag)[0]||null;}
 function readKmlCoordinates(doc){
@@ -330,6 +331,7 @@ function readKmlCoordinates(doc){
 }
 kmzInput.onchange=async()=>{
   const file=kmzInput.files?.[0]; if(!file)return;
+  const targetName=document.getElementById('targetMissionName'); if(targetName&&!targetName.dataset.edited)targetName.value=file.name;
   try{
     importedDjiKmz=null; importedDjiTemplate=null; importedDjiWaylines=null;
     let kmlText='';
@@ -479,8 +481,10 @@ convertKmzBtn.onclick=async()=>{
     zip.file('wpmz/template.kml','<?xml version="1.0" encoding="UTF-8"?>\n'+new XMLSerializer().serializeToString(template));
     zip.file('wpmz/waylines.wpml','<?xml version="1.0" encoding="UTF-8"?>\n'+new XMLSerializer().serializeToString(wp));
     const blob=await zip.generateAsync({type:'blob',compression:'DEFLATE'}),url=URL.createObjectURL(blob),a=document.createElement('a');
-    a.href=url;a.download=importedDjiKmz.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),5000);
-    kmzStatus.textContent=`KMZ DJI/WPML gerado como ${importedDjiKmz.name}: ${all.length} waypoints; altura ${f.altitude_m} m; velocidade ${f.speed_m_s} m/s; ${takePhotos?'foto em cada waypoint':'captura manual'}; ação final ${finish==='goHome'?'retorno à base':'sem retorno automático'}. Use a estrutura da missão DJI de referência. Valide a importação em solo antes de voar.`;
+    const target=(document.getElementById('targetMissionName').value||'').trim();
+    if(!/^[A-Za-z0-9_-]+\.kmz$/i.test(target))throw new Error('Informe o nome exato do KMZ original do DJI Fly, incluindo .kmz. Não use espaços ou caminhos.');
+    a.href=url;a.download=target;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),5000);
+    kmzStatus.textContent=`KMZ DJI/WPML gerado como ${target}: ${all.length} waypoints; altura ${f.altitude_m} m; velocidade ${f.speed_m_s} m/s; ${takePhotos?'foto em cada waypoint':'captura manual'}; ação final ${finish==='goHome'?'retorno à base':'sem retorno automático'}. Use a estrutura da missão DJI de referência. Valide a importação em solo antes de voar.`;
   }catch(err){kmzStatus.textContent='Falha ao gerar KMZ DJI/WPML: '+(err?.message||err);alert(kmzStatus.textContent);}
 };
 </script></body></html>
