@@ -236,7 +236,24 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:#25a9d0;box-sh
 </div>
 </div>
 </div>
-</div><section class="procedure-page hidden-page" id="procedurePage"><div class="page-heading"><button class="secondary back-button" id="procedureHome">← INÍCIO</button><button class="secondary back-button" id="procedureMapping" type="button" style="display:none" aria-hidden="true" tabindex="-1">MAPEAMENTO</button><div><h1>PROCESSAMENTO DE IMAGENS</h1><p>Organize as fotografias, confira os arquivos e prepare os produtos para entrega.</p></div></div><div class="panel procedure-guide"><h2>Etapas do trabalho</h2><ol class="steps"><li><strong>Preparar o equipamento</strong><span>Confira drone, controle RC-N3, celular, bateria, hélices, armazenamento e condições do local.</span></li><li><strong>Planejar o levantamento</strong><span>Marque os vértices do terreno, confira área e perímetro e avalie obstáculos antes de definir altura e direção das faixas.</span></li><li><strong>Conferir os parâmetros</strong><span>Ajuste altura, velocidade, sobreposição, gimbal e captura. Valide tudo no aplicativo oficial antes de decolar.</span></li><li><strong>Executar com segurança</strong><span>Mantenha o drone à vista, monitore bateria e sinal e interrompa a operação se houver risco.</span></li><li><strong>Organizar e entregar</strong><span>Importe as fotos, confira metadados, processe os produtos em software fotogramétrico e monte o relatório para o cliente.</span></li></ol></div><div class="panel" style="margin-top:12px"><h2>Fotografias aéreas</h2><p class="small">Selecione até 1.000 fotos JPG/JPEG/TIFF para inventário e leitura dos metadados EXIF disponíveis.</p><label class="filebtn">Selecionar fotografias <input accept="image/jpeg,image/tiff,.jpg,.jpeg,.tif,.tiff" class="hidden" id="photos" multiple="" type="file"/></label><div class="stats" style="grid-template-columns:1fr 1fr"><div class="stat"><b id="photoCount">0</b><span>Selecionadas</span></div><div class="stat"><b id="gpsCount">0</b><span>Com GPS EXIF</span></div></div><div class="small" id="photoStatus" style="margin:8px 0">Nenhuma fotografia selecionada.</div><div class="photo-list" id="photoList"></div><div class="actions"><button class="secondary" id="photoReport">Baixar relatório CSV</button></div></div><div class="panel" style="margin-top:12px"><h2>Processamento fotogramétrico</h2><span class="pill">Etapa de integração</span><p class="small">O MVP organiza e verifica as fotos, mas ainda não gera ortomosaico, nuvem de pontos ou modelo 3D. Para isso, conecte o conjunto a um motor fotogramétrico como WebODM em um computador compatível.</p><div class="notice">Seu Positivo Duo (8 GB RAM / 128 GB) não é indicado para processar 1.000 imagens localmente. Use outro computador com mais memória e armazenamento.</div><a href="https://webodm.org/download/" rel="noopener" target="_blank">Obter WebODM gratuito</a></div><div class="panel" style="margin-top:12px"><h2>Compatibilidade dos arquivos</h2><p class="small">O WB Aero Pro organiza imagens e arquivos de levantamento e prepara a documentação de entrega. O processamento fotogramétrico completo (ortomosaico, nuvem de pontos e modelo 3D) depende de um software especializado externo; esta página não executa esse cálculo.</p></div><div class="panel" style="margin-top:12px"><h2>Entrega ao cliente</h2><p class="small">Quando o procedimento estiver concluído, abra a página de entrega para preencher os dados e gerar o PDF final.</p><div class="actions"><button id="openDelivery">ABRIR ENTREGA AO CLIENTE</button></div></div><section class="client-page delivery-section" id="clientPage">
+</div><section class="procedure-page hidden-page" id="procedurePage"><div class="page-heading"><button class="secondary back-button" id="procedureHome">← INÍCIO</button><button class="secondary back-button" id="procedureMapping" type="button" style="display:none" aria-hidden="true" tabindex="-1">MAPEAMENTO</button><div><h1>PROCESSAMENTO DE IMAGENS</h1><p>Importe o limite do levantamento, confira as medidas, organize os resultados e gere o relatório profissional em PDF.</p></div></div>
+<div class="panel" id="surveyImportPanel" style="margin-top:12px">
+  <h2>Importar levantamento KMZ / KML</h2>
+  <p class="small">Importe o arquivo exportado pelo DJI, Google Earth, Pix4D ou outro programa compatível. O WB Aero Pro vai ler os vértices e preencher automaticamente as medidas disponíveis para o relatório.</p>
+  <div class="actions">
+    <label class="filebtn">IMPORTAR ARQUIVO KMZ / KML
+      <input id="processingSurveyFile" class="hidden" type="file" accept=".kmz,.kml,application/vnd.google-earth.kmz,application/vnd.google-earth.kml+xml"/>
+    </label>
+  </div>
+  <div class="stats" style="grid-template-columns:repeat(2,minmax(0,1fr));margin-top:12px">
+    <div class="stat"><b id="surveyVertexCount">—</b><span>Vértices encontrados</span></div>
+    <div class="stat"><b id="surveyAreaValue">—</b><span>Área calculada</span></div>
+    <div class="stat"><b id="surveyPerimeterValue">—</b><span>Perímetro calculado</span></div>
+    <div class="stat"><b id="surveyCenterValue">—</b><span>Centro aproximado</span></div>
+  </div>
+  <p class="small" id="processingSurveyStatus" role="status" aria-live="polite" style="margin-top:10px">Nenhum arquivo importado. Após importar, confira os dados e complete as informações do cliente antes de gerar o PDF.</p>
+</div>
+<div class="panel procedure-guide"><h2>Etapas do trabalho</h2><ol class="steps"><li><strong>Preparar o equipamento</strong><span>Confira drone, controle RC-N3, celular, bateria, hélices, armazenamento e condições do local.</span></li><li><strong>Planejar o levantamento</strong><span>Marque os vértices do terreno, confira área e perímetro e avalie obstáculos antes de definir altura e direção das faixas.</span></li><li><strong>Conferir os parâmetros</strong><span>Ajuste altura, velocidade, sobreposição, gimbal e captura. Valide tudo no aplicativo oficial antes de decolar.</span></li><li><strong>Executar com segurança</strong><span>Mantenha o drone à vista, monitore bateria e sinal e interrompa a operação se houver risco.</span></li><li><strong>Organizar e entregar</strong><span>Importe as fotos, confira metadados, processe os produtos em software fotogramétrico e monte o relatório para o cliente.</span></li></ol></div><div class="panel" style="margin-top:12px"><h2>Fotografias aéreas</h2><p class="small">Selecione até 1.000 fotos JPG/JPEG/TIFF para inventário e leitura dos metadados EXIF disponíveis.</p><label class="filebtn">Selecionar fotografias <input accept="image/jpeg,image/tiff,.jpg,.jpeg,.tif,.tiff" class="hidden" id="photos" multiple="" type="file"/></label><div class="stats" style="grid-template-columns:1fr 1fr"><div class="stat"><b id="photoCount">0</b><span>Selecionadas</span></div><div class="stat"><b id="gpsCount">0</b><span>Com GPS EXIF</span></div></div><div class="small" id="photoStatus" style="margin:8px 0">Nenhuma fotografia selecionada.</div><div class="photo-list" id="photoList"></div><div class="actions"><button class="secondary" id="photoReport">Baixar relatório CSV</button></div></div><div class="panel" style="margin-top:12px"><h2>Processamento fotogramétrico</h2><span class="pill">Etapa de integração</span><p class="small">O MVP organiza e verifica as fotos, mas ainda não gera ortomosaico, nuvem de pontos ou modelo 3D. Para isso, conecte o conjunto a um motor fotogramétrico como WebODM em um computador compatível.</p><div class="notice">Seu Positivo Duo (8 GB RAM / 128 GB) não é indicado para processar 1.000 imagens localmente. Use outro computador com mais memória e armazenamento.</div><a href="https://webodm.org/download/" rel="noopener" target="_blank">Obter WebODM gratuito</a></div><div class="panel" style="margin-top:12px"><h2>Compatibilidade dos arquivos</h2><p class="small">O WB Aero Pro organiza imagens e arquivos de levantamento e prepara a documentação de entrega. O processamento fotogramétrico completo (ortomosaico, nuvem de pontos e modelo 3D) depende de um software especializado externo; esta página não executa esse cálculo.</p></div><div class="panel" style="margin-top:12px"><h2>Entrega ao cliente</h2><p class="small">Quando o procedimento estiver concluído, abra a página de entrega para preencher os dados e gerar o PDF final.</p><div class="actions"><button id="openDelivery">ABRIR ENTREGA AO CLIENTE</button></div></div><section class="client-page delivery-section" id="clientPage">
 <div class="panel"><h2>Entrega profissional ao cliente</h2><p class="small">Monte uma apresentação final do levantamento. Anexe os produtos já processados, selecione a imagem de destaque e gere um relatório em PDF com os dados do serviço.</p><div class="notice">Esta página organiza e apresenta os resultados. O ortomosaico 2D e o modelo 3D precisam ser processados previamente em um software fotogramétrico (por exemplo, WebODM) e anexados aqui. O WB Aero Pro ainda não processa as fotos em ortomosaico ou modelo 3D.</div></div>
 <div class="client-grid">
 <div class="panel"><h2>Identificação do cliente</h2><label>Nome do cliente</label><input id="clientName" placeholder="Nome do proprietário / cliente"/><label>Nome da propriedade</label><input id="propertyName" placeholder="Fazenda, sítio, imóvel..."/><label>Localização</label><input id="propertyLocation" placeholder="Cidade / estado ou endereço"><label>Responsável pelo serviço</label><input id="serviceAuthor" placeholder="Nome / WB Aero Pro"/><label>Data do levantamento</label><input id="serviceDate" type="date"/></input></div>
@@ -247,7 +264,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:#25a9d0;box-sh
 <div class="panel full"><h2>Gerar entrega em PDF</h2><p class="small">O PDF reúne identificação, escopo, área e perímetro do mapa, imagem de destaque e resultado 2D quando anexado. O modelo 3D será identificado no relatório pelo nome do arquivo.</p><div class="actions"><button id="makeClientPdf">Gerar relatório completo em PDF</button><button class="secondary" id="clearClientFiles">Limpar anexos</button></div><div class="small" id="clientPdfStatus" style="margin-top:8px">Pronto para montar a entrega.</div></div>
 </div>
 </section></section>
-<div class="footer">WB Aero Pro · Processamento e organização de levantamentos aéreos · Os dados permanecem neste dispositivo até você exportar o projeto.</div></main>
+<div class="footer">WB Aero Pro · Importação, processamento e entrega de levantamentos aéreos · Os dados permanecem neste dispositivo até você exportar o projeto.</div></main>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script><script src="https://cdn.jsdelivr.net/npm/exifr@7.1.3/dist/full.umd.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script><script src="https://unpkg.com/@google/model-viewer/dist/model-viewer.min.js" type="module"></script>
 <script>
 const map=L.map('map',{zoomControl:true,preferCanvas:true,zoomSnap:0.1,zoomDelta:0.5,wheelPxPerZoomLevel:80,maxZoom:22,zoomAnimation:true}).setView([-10.7,-37.4],13);const street=L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:20,attribution:'© OpenStreetMap'});const sat=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxNativeZoom:18,maxZoom:22,keepBuffer:8,updateWhenIdle:true,updateWhenZooming:false,attribution:'Tiles © Esri'}).addTo(map);let satellite=true;L.control.scale({metric:true,imperial:false}).addTo(map);let points=[],markers=[],poly=null,photoRows=[],gridPlan=null,gridLayers=[],captureLayers=[];
@@ -651,4 +668,71 @@ convertKmzBtn.onclick=async()=>{
     kmzStatus.textContent=`KMZ DJI/WPML gerado como ${target}: ${all.length} waypoints; altura ${f.altitude_m} m; velocidade ${f.speed_m_s} m/s; ${takePhotos?'foto em cada waypoint':'captura manual'}; ação final ${finish==='goHome'?'retorno à base':'sem retorno automático'}. Use a estrutura da missão DJI de referência. Valide a importação em solo antes de voar.`;
   }catch(err){kmzStatus.textContent='Falha ao gerar KMZ DJI/WPML: '+(err?.message||err);alert(kmzStatus.textContent);}
 };
+
+// Importação de levantamento para processamento e preenchimento do relatório.
+(function(){
+  const input=document.getElementById('processingSurveyFile');
+  if(!input) return;
+  const status=document.getElementById('processingSurveyStatus');
+  const fmtBR=(n,d=2)=>Number(n).toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d});
+  function polygonPerimeter(arr){
+    if(arr.length<2)return 0;
+    let total=0;
+    for(let i=0;i<arr.length;i++) total+=dist(arr[i],arr[(i+1)%arr.length]);
+    return total;
+  }
+  function areaHa(arr){return polygonArea(arr)/10000;}
+  function readNameAndDescription(doc){
+    const name=doc.querySelector('Placemark > name')?.textContent?.trim()||'';
+    const desc=doc.querySelector('Placemark > description')?.textContent?.trim()||'';
+    return {name,desc};
+  }
+  input.addEventListener('change',async()=>{
+    const file=input.files&&input.files[0]; if(!file)return;
+    try{
+      const ext=file.name.split('.').pop().toLowerCase();
+      if(!['kml','kmz'].includes(ext)) throw new Error('Formato não suportado. Selecione um arquivo .KMZ ou .KML.');
+      let kmlText='';
+      if(ext==='kmz'){
+        if(!window.JSZip)throw new Error('A biblioteca de leitura KMZ não carregou. Verifique a internet e tente novamente.');
+        const zip=await JSZip.loadAsync(file);
+        const entries=Object.values(zip.files).filter(x=>!x.dir&&/\.kml$/i.test(x.name));
+        if(!entries.length)throw new Error('O KMZ não contém nenhum arquivo KML.');
+        const preferred=entries.find(x=>/(^|\/)doc\.kml$/i.test(x.name))||entries.find(x=>/wpmz\/template\.kml$/i.test(x.name))||entries[0];
+        kmlText=await preferred.async('string');
+      }else kmlText=await file.text();
+      const doc=new DOMParser().parseFromString(kmlText,'application/xml');
+      if(doc.querySelector('parsererror'))throw new Error('O conteúdo KML está inválido ou corrompido.');
+      const vertices=readKmlCoordinates(doc);
+      if(!vertices||vertices.length<3)throw new Error('O arquivo não contém um polígono com pelo menos três vértices. Exporte o limite da propriedade como KML ou KMZ.');
+      const area=polygonArea(vertices),perimeter=polygonPerimeter(vertices);
+      const center={lat:vertices.reduce((a,p)=>a+p.lat,0)/vertices.length,lng:vertices.reduce((a,p)=>a+p.lng,0)/vertices.length};
+      const info=readNameAndDescription(doc);
+      const areaText=fmtBR(area/10000,4)+' ha ('+fmtBR(area,2)+' m²)';
+      const perimeterText=fmtBR(perimeter,2)+' m';
+      document.getElementById('surveyVertexCount').textContent=String(vertices.length);
+      document.getElementById('surveyAreaValue').textContent=areaText;
+      document.getElementById('surveyPerimeterValue').textContent=perimeterText;
+      document.getElementById('surveyCenterValue').textContent=fmtBR(center.lat,6)+', '+fmtBR(center.lng,6);
+      const clientArea=document.getElementById('clientArea');
+      if(clientArea)clientArea.value=areaText;
+      const propertyName=document.getElementById('propertyName');
+      if(propertyName&&info.name&&!propertyName.value)propertyName.value=info.name;
+      const notes=document.getElementById('clientNotes');
+      const autoNote='Arquivo importado: '+file.name+' | Vértices: '+vertices.length+' | Área calculada: '+areaText+' | Perímetro: '+perimeterText+' | Centro aproximado: '+fmtBR(center.lat,6)+', '+fmtBR(center.lng,6);
+      if(notes){
+        const previous=(notes.value||'').split('\n').filter(line=>!line.startsWith('Arquivo importado:')).join('\n').trim();
+        notes.value=(previous?previous+'\n':'')+autoNote;
+      }
+      // Mantém dados do levantamento disponíveis para o restante da página e do relatório.
+      window.wbAeroImportedSurvey={fileName:file.name,vertices,areaM2:area,areaHa:area/10000,perimeterM:perimeter,center,name:info.name,description:info.desc};
+      status.textContent='Importação concluída: '+file.name+'. As medidas foram calculadas e a área foi preenchida no formulário de entrega. Confira os dados antes de gerar o PDF.';
+      status.style.color='#087449';
+    }catch(err){
+      status.textContent='Não foi possível importar: '+err.message;
+      status.style.color='#b42318';
+    }finally{input.value='';}
+  });
+})();
+
 </script></body></html>
