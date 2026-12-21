@@ -735,16 +735,21 @@ convertKmzBtn.onclick=async()=>{
     const doc=new DOMParser().parseFromString(xml,'application/xml');if(doc.querySelector('parsererror'))throw new Error('KML inválido.');
     // Um polígono explícito é o único tipo de geometria que autoriza área e perímetro do terreno.
     const polygons=descendants(doc,'Polygon');for(const pg of polygons){const rings=descendants(pg,'LinearRing'),c=rings.length?descendants(rings[0],'coordinates')[0]:descendants(pg,'coordinates')[0];const pts=c?parseTupleList(c.textContent):[];if(pts.length>=3)return {points:pts,kind:'polígono'};}
-    // KML do Litchi contém a rota em LineString e os parâmetros em Placemark WP n.
-    const lines=descendants(doc,'LineString');let bestLine=[];for(const ln of lines){const c=descendants(ln,'coordinates')[0];const pts=c?parseTupleList(c.textContent):[];if(pts.length>bestLine.length)bestLine=pts;}if(bestLine.length>=2)return {points:bestLine,kind:'rota'};
-    // Fallback: pontos WP individuais. Ordena pelo número do waypoint, nunca fecha como polígono.
-    const pms=descendants(doc,'Placemark').map(pm=>{const name=descendants(pm,'name')[0]?.textContent||'';const m=name.match(/\bWP\s*(\d+)/i);const c=descendants(pm,'Point').flatMap(pt=>descendants(pt,'coordinates'))[0];const pts=c?parseTupleList(c.textContent):[];return {n:m?Number(m[1]):Number.MAX_SAFE_INTEGER,points:pts};}).filter(x=>x.points.length).sort((a,b)=>a.n-b.n);
-    const waypoints=[];for(const item of pms){const q=item.points[0];if(!waypoints.length||!same(waypoints[waypoints.length-1],q))waypoints.push(q);}if(waypoints.length>=2)return {points:waypoints,kind:'waypoints'};
+    // Litchi pode exportar uma LineString resumida (às vezes com apenas 2 pontos)
+    // e, separadamente, todos os Placemark WP n. Comparamos as duas fontes e usamos
+    // a geometria com mais coordenadas, sem descartar os waypoints individuais.
+    const lines=descendants(doc,'LineString');let bestLine=[];
+    for(const ln of lines){const c=descendants(ln,'coordinates')[0];const pts=c?parseTupleList(c.textContent):[];if(pts.length>bestLine.length)bestLine=pts;}
+    const pms=descendants(doc,'Placemark').map(pm=>{const name=descendants(pm,'name')[0]?.textContent||'';const m=name.match(/^\s*WP\s*(\d+)\s*$/i);if(!m)return null;const c=descendants(pm,'Point').flatMap(pt=>descendants(pt,'coordinates'))[0];const pts=c?parseTupleList(c.textContent):[];return pts.length?{n:Number(m[1]),point:pts[0]}:null;}).filter(Boolean).sort((a,b)=>a.n-b.n);
+    const waypoints=[];for(const item of pms){const q=item.point;if(!waypoints.length||!same(waypoints[waypoints.length-1],q))waypoints.push(q);}
+    if(waypoints.length>=2&&waypoints.length>bestLine.length)return {points:waypoints,kind:'waypoints'};
+    if(bestLine.length>=2)return {points:bestLine,kind:'rota'};
+    if(waypoints.length>=2)return {points:waypoints,kind:'waypoints'};
     // Último recurso: primeira sequência de coordenadas com dois ou mais pontos.
     for(const c of descendants(doc,'coordinates')){const pts=parseTupleList(c.textContent);if(pts.length>=2)return {points:pts,kind:'rota'};}
     return {points:[],kind:''};
   }
-  function extractKmlMetadata(xml){
+  function extractKmlMetadata(xml, selectedPoints){
     const doc=new DOMParser().parseFromString(xml,'application/xml');
     const pms=descendants(doc,'Placemark');
     const rows=pms.map(pm=>{
@@ -779,8 +784,9 @@ convertKmzBtn.onclick=async()=>{
       .map(c=>parseTupleList(c.textContent))
       .sort((a,b)=>b.length-a.length);
     const line=lines[0]||[];
+    const routePoints=Array.isArray(selectedPoints)&&selectedPoints.length>=2?selectedPoints:line;
     let routeDistanceM=0;
-    for(let i=1;i<line.length;i++)routeDistanceM+=distance(line[i-1],line[i]);
+    for(let i=1;i<routePoints.length;i++)routeDistanceM+=distance(routePoints[i-1],routePoints[i]);
     const stats=key=>{
       const values=rows.map(x=>x[key]).filter(Number.isFinite).sort((a,b)=>a-b);
       if(!values.length)return {median:null,min:null,max:null,count:0};
@@ -794,7 +800,7 @@ convertKmzBtn.onclick=async()=>{
     return {
       locationPoints:wpCount||pointCount,
       waypointCount:wpCount,
-      routeCoordinateCount:rawRouteCoords,
+      routeCoordinateCount:routePoints.length,
       altitudeAGL:agl.median,altitudeAGLRange:agl,
       altitudeATL:atl.median,altitudeATLRange:atl,
       terrainElevation:elevation.median,terrainElevationRange:elevation,
@@ -810,7 +816,7 @@ convertKmzBtn.onclick=async()=>{
   input.addEventListener('change',async()=>{const file=input.files&&input.files[0];if(!file)return;reset();message('Abrindo arquivo e procurando os KML internos...',true);
     try{const docs=await getKmlDocuments(file);let chosen=null;for(const item of docs){const result=parseKml(item.text);if(result.points.length>=2&&(!chosen||result.points.length>chosen.points.length||(result.kind==='polígono'&&chosen.kind!=='polígono')))chosen={...result,name:item.name,xml:item.text};}
       if(!chosen)throw new Error('Não encontrei polígono, rota ou waypoints válidos no arquivo.');
-      const meta=extractKmlMetadata(chosen.xml);importedKmlMeta=meta;importedGeometryKind=chosen.kind;window.wbAeroImportedKmlText=chosen.xml;window.wbAeroImportedKmlName=chosen.name;
+      const meta=extractKmlMetadata(chosen.xml,chosen.points);importedKmlMeta=meta;importedGeometryKind=chosen.kind;window.wbAeroImportedKmlText=chosen.xml;window.wbAeroImportedKmlName=chosen.name;
       const pts=chosen.points,center={lat:pts.reduce((s,x)=>s+x.lat,0)/pts.length,lng:pts.reduce((s,x)=>s+x.lng,0)/pts.length};const isPolygon=chosen.kind==='polígono';
       const polygonAreaM2=isPolygon?(()=>{const R=6378137,r=Math.PI/180;let sum=0;for(let i=0;i<pts.length;i++){const a=pts[i],b=pts[(i+1)%pts.length];sum+=(b.lng-a.lng)*r*(2+Math.sin(a.lat*r)+Math.sin(b.lat*r));}return Math.abs(sum*R*R/2);})():null;
       const polygonPerimeter=isPolygon?pts.reduce((s,a,i)=>s+distance(a,pts[(i+1)%pts.length]),0):null;
